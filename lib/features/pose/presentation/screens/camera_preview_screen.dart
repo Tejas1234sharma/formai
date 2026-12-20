@@ -5,7 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../workout/domain/entities/workout_exercise.dart';
+import '../../../workout/presentation/providers/push_up_tracker_controller.dart';
 import '../../../workout/presentation/providers/squat_tracker_controller.dart';
+import '../../../workout/presentation/widgets/exercise_selector.dart';
+import '../../../workout/presentation/widgets/push_up_hud_overlay.dart';
 import '../../../workout/presentation/widgets/squat_hud_overlay.dart';
 import '../providers/camera_preview_controller.dart';
 import '../providers/camera_preview_state.dart';
@@ -76,14 +80,26 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
       previous,
       next,
     ) {
-      ref.read(squatTrackerControllerProvider.notifier).updatePose(next);
+      final selected = ref.read(selectedExerciseProvider);
+      switch (selected) {
+        case WorkoutExercise.squat:
+          ref.read(squatTrackerControllerProvider.notifier).updatePose(next);
+        case WorkoutExercise.pushUp:
+          ref.read(pushUpTrackerControllerProvider.notifier).updatePose(next);
+      }
     });
 
     final cameraState = ref.watch(cameraPreviewControllerProvider);
     final poseState = ref.watch(poseDetectionControllerProvider);
+    final selectedExercise = ref.watch(selectedExerciseProvider);
     final squatState = ref.watch(squatTrackerControllerProvider);
+    final pushUpState = ref.watch(pushUpTrackerControllerProvider);
     final controller = ref.read(cameraPreviewControllerProvider.notifier);
+    final selectedExerciseController = ref.read(
+      selectedExerciseProvider.notifier,
+    );
     final squatController = ref.read(squatTrackerControllerProvider.notifier);
+    final pushUpController = ref.read(pushUpTrackerControllerProvider.notifier);
 
     return Scaffold(
       body: switch (cameraState) {
@@ -140,9 +156,25 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
             pose: poseState.pose,
             fps: poseState.fps,
             targetFps: poseState.targetFps,
-            bottomHud: SquatHudOverlay(
-              snapshot: squatState,
-              onReset: squatController.reset,
+            bottomHud: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExerciseSelector(
+                  selected: selectedExercise,
+                  onSelected: selectedExerciseController.select,
+                ),
+                const SizedBox(height: 10),
+                switch (selectedExercise) {
+                  WorkoutExercise.squat => SquatHudOverlay(
+                    snapshot: squatState,
+                    onReset: squatController.reset,
+                  ),
+                  WorkoutExercise.pushUp => PushUpHudOverlay(
+                    snapshot: pushUpState,
+                    onReset: pushUpController.reset,
+                  ),
+                },
+              ],
             ),
           ),
         CameraPreviewError(:final message) => CameraErrorView(

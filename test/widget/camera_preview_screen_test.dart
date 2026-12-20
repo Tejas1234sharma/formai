@@ -121,8 +121,16 @@ void main() {
 
     expect(find.text('Back Camera'), findsOneWidget);
     expect(find.byKey(const ValueKey('preview-back')), findsOneWidget);
+    expect(find.text('Squat'), findsOneWidget);
+    expect(find.text('Push-up'), findsOneWidget);
     expect(find.byKey(const ValueKey('squat-rep-count')), findsOneWidget);
     expect(find.text('REPS'), findsOneWidget);
     expect(find.byTooltip('Reset reps'), findsOneWidget);
+
+    await tester.tap(find.text('Push-up'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('pushUp-rep-count')), findsOneWidget);
+    expect(find.textContaining('Elbow'), findsOneWidget);
   });
 }

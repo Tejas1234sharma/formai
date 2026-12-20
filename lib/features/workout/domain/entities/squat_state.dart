@@ -20,7 +20,8 @@ enum SquatFeedback {
   goDeeper,
   goodDepth,
   repCounted,
-  noPerson;
+  noPerson,
+  notInPosition;
 
   /// Short user-facing status label.
   String get label => switch (this) {
@@ -29,6 +30,7 @@ enum SquatFeedback {
     SquatFeedback.goodDepth => 'Good depth',
     SquatFeedback.repCounted => 'Rep counted!',
     SquatFeedback.noPerson => 'Step into frame',
+    SquatFeedback.notInPosition => 'Stand in full view',
   };
 }
 

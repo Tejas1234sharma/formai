@@ -184,6 +184,37 @@ void main() {
       expect(counter.snapshot.repCount, 1);
     });
 
+    test('ignores glitch cycles faster than minRepDuration', () {
+      final counter = SquatRepCounter(
+        minRepDuration: const Duration(milliseconds: 700),
+      );
+      final t0 = DateTime(2026, 12, 20, 17, 0);
+
+      // Too fast (400ms total) -> ignored.
+      counter.update(170, timestamp: t0);
+      counter.update(140, timestamp: t0.add(const Duration(milliseconds: 50)));
+      counter.update(120, timestamp: t0.add(const Duration(milliseconds: 100)));
+      counter.update(95, timestamp: t0.add(const Duration(milliseconds: 150)));
+      counter.update(90, timestamp: t0.add(const Duration(milliseconds: 200)));
+      counter.update(120, timestamp: t0.add(const Duration(milliseconds: 250)));
+      counter.update(140, timestamp: t0.add(const Duration(milliseconds: 300)));
+      counter.update(165, timestamp: t0.add(const Duration(milliseconds: 350)));
+      counter.update(170, timestamp: t0.add(const Duration(milliseconds: 400)));
+      expect(counter.snapshot.repCount, 0);
+
+      // Real paced rep (1200ms total) -> counted.
+      final t1 = t0.add(const Duration(seconds: 2));
+      counter.update(140, timestamp: t1);
+      counter.update(120, timestamp: t1.add(const Duration(milliseconds: 150)));
+      counter.update(95, timestamp: t1.add(const Duration(milliseconds: 450)));
+      counter.update(90, timestamp: t1.add(const Duration(milliseconds: 600)));
+      counter.update(120, timestamp: t1.add(const Duration(milliseconds: 850)));
+      counter.update(140, timestamp: t1.add(const Duration(milliseconds: 1000)));
+      counter.update(165, timestamp: t1.add(const Duration(milliseconds: 1200)));
+      counter.update(170, timestamp: t1.add(const Duration(milliseconds: 1350)));
+      expect(counter.snapshot.repCount, 1);
+    });
+
     test('reset clears count, phase, feedback, and last angle', () {
       final counter = SquatRepCounter();
 

@@ -20,6 +20,7 @@ class SquatRepCounter {
     this.bottomThreshold = 100.0,
     this.ascendingThreshold = 112.0,
     this.confirmationFrames = 2,
+    this.minRepDuration = Duration.zero,
   }) : assert(confirmationFrames >= 1, 'confirmationFrames must be >= 1'),
        assert(
          bottomThreshold < ascendingThreshold &&
@@ -33,12 +34,14 @@ class SquatRepCounter {
   final double bottomThreshold;
   final double ascendingThreshold;
   final int confirmationFrames;
+  final Duration minRepDuration;
 
   int _repCount = 0;
   SquatPhase _phase = SquatPhase.standing;
   SquatFeedback _feedback = SquatFeedback.ready;
   bool _isTracking = false;
   double? _lastAngle;
+  DateTime? _repStartedAt;
 
   // Debounce tracker for the next candidate phase transition.
   SquatPhase? _pendingPhase;
@@ -79,8 +82,23 @@ class SquatRepCounter {
   /// Processes a single knee angle measurement in degrees.
   ///
   /// Passing `null` (or a non-finite value) marks tracking inactive without
-  /// losing the current rep count or active phase.
-  SquatSnapshot update(double? kneeAngle) {
+  /// losing the current rep count or active phase. When [isInPosition] is
+  /// `false`, any in-progress rep cycle is cancelled while keeping [repCount].
+  SquatSnapshot update(
+    double? kneeAngle, {
+    bool isInPosition = true,
+    DateTime? timestamp,
+  }) {
+    if (!isInPosition) {
+      _isTracking = false;
+      _phase = SquatPhase.standing;
+      _feedback = SquatFeedback.notInPosition;
+      _repStartedAt = null;
+      _lastAngle = null;
+      _clearPendingTransition();
+      return snapshot;
+    }
+
     if (kneeAngle == null || !kneeAngle.isFinite) {
       _isTracking = false;
       _feedback = SquatFeedback.noPerson;
@@ -90,17 +108,20 @@ class SquatRepCounter {
 
     _isTracking = true;
     _lastAngle = kneeAngle;
+    final now = timestamp ?? DateTime.now();
 
     switch (_phase) {
       case SquatPhase.standing:
         if (kneeAngle <= descendingThreshold) {
           if (_confirmTransition(SquatPhase.descending)) {
             _phase = SquatPhase.descending;
+            _repStartedAt = now;
             _feedback = SquatFeedback.goDeeper;
           }
         } else {
           _clearPendingTransition();
-          if (_feedback == SquatFeedback.noPerson) {
+          if (_feedback == SquatFeedback.noPerson ||
+              _feedback == SquatFeedback.notInPosition) {
             _feedback = SquatFeedback.ready;
           }
         }
@@ -115,6 +136,7 @@ class SquatRepCounter {
           // Returned to standing without reaching full depth: no rep counted.
           if (_confirmTransition(SquatPhase.standing)) {
             _phase = SquatPhase.standing;
+            _repStartedAt = null;
             _feedback = SquatFeedback.goDeeper;
           }
         } else {
@@ -137,8 +159,18 @@ class SquatRepCounter {
         if (kneeAngle >= standingThreshold) {
           if (_confirmTransition(SquatPhase.standing)) {
             _phase = SquatPhase.standing;
-            _repCount++;
-            _feedback = SquatFeedback.repCounted;
+            final startedAt = _repStartedAt;
+            _repStartedAt = null;
+            final elapsedOk =
+                minRepDuration == Duration.zero ||
+                startedAt == null ||
+                now.difference(startedAt) >= minRepDuration;
+            if (elapsedOk) {
+              _repCount++;
+              _feedback = SquatFeedback.repCounted;
+            } else {
+              _feedback = SquatFeedback.ready;
+            }
           }
         } else if (kneeAngle < bottomThreshold) {
           // Dropped back to bottom before finishing the rep.
@@ -162,6 +194,7 @@ class SquatRepCounter {
     _feedback = SquatFeedback.ready;
     _isTracking = false;
     _lastAngle = null;
+    _repStartedAt = null;
     _clearPendingTransition();
   }
 
