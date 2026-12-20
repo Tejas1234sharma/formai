@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/widgets/placeholder_screen.dart';
 import '../../core/widgets/scaffold_with_nav_bar.dart';
+import '../../features/pose/presentation/screens/camera_preview_screen.dart';
 import 'app_routes.dart';
 
 part 'app_router.g.dart';
@@ -23,7 +24,7 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: AppRoutes.posePath,
         name: AppRoutes.poseName,
-        builder: (context, state) => const PlaceholderScreen(title: 'Pose'),
+        builder: (context, state) => const CameraPreviewScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -35,8 +36,11 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.workoutPath,
                 name: AppRoutes.workoutName,
-                builder: (context, state) =>
-                    const PlaceholderScreen(title: 'Workout'),
+                builder: (context, state) => PlaceholderScreen(
+                  title: 'Workout',
+                  actionLabel: 'Open Camera Preview',
+                  onActionPressed: () => context.pushNamed(AppRoutes.poseName),
+                ),
               ),
             ],
           ),

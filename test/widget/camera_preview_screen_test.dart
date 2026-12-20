@@ -1,0 +1,120 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:form_ai/features/pose/domain/entities/camera_lens.dart';
+import 'package:form_ai/features/pose/domain/entities/camera_permission_state.dart';
+import 'package:form_ai/features/pose/presentation/providers/camera_preview_controller.dart';
+import 'package:form_ai/features/pose/presentation/screens/camera_preview_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../features/pose/camera_preview_controller_test.dart';
+
+void main() {
+  Widget buildTestApp({
+    required FakeCameraPermissionRepository permissionRepo,
+    required FakeCameraService cameraService,
+  }) {
+    return ProviderScope(
+      overrides: [
+        cameraPermissionRepositoryProvider.overrideWithValue(permissionRepo),
+        cameraServiceProvider.overrideWithValue(cameraService),
+      ],
+      child: const MaterialApp(home: CameraPreviewScreen()),
+    );
+  }
+
+  testWidgets('renders explanation screen before requesting camera permission', (
+    tester,
+  ) async {
+    final permissionRepo = FakeCameraPermissionRepository(
+      status: CameraPermissionState.unknown,
+    );
+    final cameraService = FakeCameraService();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        permissionRepo: permissionRepo,
+        cameraService: cameraService,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Camera access for FormAI'), findsOneWidget);
+    expect(find.text('Allow Camera'), findsOneWidget);
+    expect(permissionRepo.requestCalls, 0);
+  });
+
+  testWidgets('renders denied error state with Try Again when user denies', (
+    tester,
+  ) async {
+    final permissionRepo = FakeCameraPermissionRepository(
+      status: CameraPermissionState.denied,
+      requestResult: CameraPermissionState.denied,
+    );
+    final cameraService = FakeCameraService();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        permissionRepo: permissionRepo,
+        cameraService: cameraService,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Allow Camera'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Camera permission needed'), findsOneWidget);
+    expect(find.text('Try Again'), findsOneWidget);
+    expect(permissionRepo.requestCalls, 1);
+  });
+
+  testWidgets('renders Open Settings when permanently denied', (tester) async {
+    final permissionRepo = FakeCameraPermissionRepository(
+      status: CameraPermissionState.permanentlyDenied,
+    );
+    final cameraService = FakeCameraService();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        permissionRepo: permissionRepo,
+        cameraService: cameraService,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Camera permission disabled'), findsOneWidget);
+    expect(find.text('Open Settings'), findsOneWidget);
+
+    await tester.tap(find.text('Open Settings'));
+    await tester.pump();
+    expect(permissionRepo.openSettingsCalls, 1);
+  });
+
+  testWidgets('renders front camera preview and switches to back camera', (
+    tester,
+  ) async {
+    final permissionRepo = FakeCameraPermissionRepository(
+      status: CameraPermissionState.granted,
+    );
+    final cameraService = FakeCameraService(
+      lenses: const [CameraLens.front, CameraLens.back],
+    );
+
+    await tester.pumpWidget(
+      buildTestApp(
+        permissionRepo: permissionRepo,
+        cameraService: cameraService,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Front Camera'), findsOneWidget);
+    expect(find.byKey(const ValueKey('preview-front')), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Switch camera'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Back Camera'), findsOneWidget);
+    expect(find.byKey(const ValueKey('preview-back')), findsOneWidget);
+  });
+}
