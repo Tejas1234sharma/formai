@@ -5,10 +5,12 @@ import 'package:form_ai/features/pose/domain/entities/camera_permission_state.da
 import 'package:form_ai/features/pose/presentation/providers/camera_preview_controller.dart';
 import 'package:form_ai/features/pose/presentation/providers/pose_detection_controller.dart';
 import 'package:form_ai/features/pose/presentation/screens/camera_preview_screen.dart';
+import 'package:form_ai/features/workout/presentation/providers/voice_coaching_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/pose/camera_preview_controller_test.dart';
 import '../features/pose/pose_detection_controller_test.dart';
+import '../features/workout/voice_coaching_policy_test.dart';
 
 void main() {
   Widget buildTestApp({
@@ -22,6 +24,7 @@ void main() {
         poseDetectorServiceProvider.overrideWithValue(
           FakePoseDetectorService(),
         ),
+        voiceCoachProvider.overrideWithValue(FakeVoiceCoach()),
       ],
       child: const MaterialApp(home: CameraPreviewScreen()),
     );
@@ -123,6 +126,7 @@ void main() {
     expect(find.byKey(const ValueKey('preview-back')), findsOneWidget);
     expect(find.text('Squat'), findsOneWidget);
     expect(find.text('Push-up'), findsOneWidget);
+    expect(find.text('Plank'), findsOneWidget);
     expect(find.byKey(const ValueKey('squat-rep-count')), findsOneWidget);
     expect(find.text('REPS'), findsOneWidget);
     expect(find.byTooltip('Reset reps'), findsOneWidget);
@@ -132,5 +136,17 @@ void main() {
 
     expect(find.byKey(const ValueKey('pushUp-rep-count')), findsOneWidget);
     expect(find.textContaining('Elbow'), findsOneWidget);
+
+    await tester.tap(find.text('Plank'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('plank-timer')), findsOneWidget);
+    expect(find.text('TIME'), findsOneWidget);
+    expect(find.byTooltip('Reset timer'), findsOneWidget);
+
+    expect(find.byTooltip('Mute voice'), findsOneWidget);
+    await tester.tap(find.byTooltip('Mute voice'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Unmute voice'), findsOneWidget);
   });
 }

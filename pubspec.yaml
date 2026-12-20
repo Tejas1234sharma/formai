@@ -48,6 +48,7 @@ dependencies:
   google_mlkit_pose_detection: ^1.0.3
   intl: ^0.20.3
   logger: ^2.8.0
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:

@@ -1,0 +1,236 @@
+import '../entities/plank_state.dart';
+import '../entities/push_up_state.dart';
+import '../entities/squat_state.dart';
+import '../entities/workout_exercise.dart';
+import '../repositories/voice_coach.dart';
+
+/// Pure-Dart voice coaching policy enforcing anti-spam speaking rules:
+/// - Rep increments speak only the number (`"One"`, `"Two"`, …) and interrupt
+///   any active cue.
+/// - Form cues speak only when entering a cue state, with a per-cue cooldown
+///   of at least [cueCooldown] (`4s`).
+/// - `"Step into frame"` speaks at most once every [noPersonCooldown] (`10s`).
+/// - Plank announces every `10s` of accumulated good-form time and never
+///   announces resume.
+/// - Muting immediately stops speech and silences all events.
+class VoiceCoachingPolicy {
+  VoiceCoachingPolicy({
+    required this.coach,
+    this.cueCooldown = const Duration(seconds: 4),
+    this.noPersonCooldown = const Duration(seconds: 10),
+    this.plankMilestoneSeconds = 10,
+    this._isMuted = false,
+  });
+
+  final VoiceCoach coach;
+  final Duration cueCooldown;
+  final Duration noPersonCooldown;
+  final int plankMilestoneSeconds;
+
+  bool _isMuted;
+  int _lastSquatReps = 0;
+  int _lastPushUpReps = 0;
+  int _lastPlankMilestone = 0;
+
+  String? _lastCue;
+  final Map<String, DateTime> _lastSpokenAt = {};
+
+  bool get isMuted => _isMuted;
+
+  /// Updates mute state; muting stops speech immediately.
+  Future<void> setMuted(bool muted) async {
+    _isMuted = muted;
+    if (muted) {
+      await coach.stop();
+    }
+  }
+
+  /// Processes a new squat tracker snapshot.
+  Future<void> handleSquat(SquatSnapshot snapshot, {DateTime? now}) async {
+    final timestamp = now ?? DateTime.now();
+
+    if (snapshot.repCount < _lastSquatReps) {
+      _lastSquatReps = snapshot.repCount;
+    } else if (snapshot.repCount > _lastSquatReps) {
+      _lastSquatReps = snapshot.repCount;
+      _lastCue = null;
+      await _speakImmediate(numberToWord(snapshot.repCount));
+      return;
+    }
+
+    final cue = switch (snapshot.feedback) {
+      SquatFeedback.goDeeper => 'Go deeper',
+      SquatFeedback.notInPosition => 'Stand in full view',
+      SquatFeedback.noPerson => 'Step into frame',
+      SquatFeedback.ready ||
+      SquatFeedback.goodDepth ||
+      SquatFeedback.repCounted => null,
+    };
+
+    final cooldown = snapshot.feedback == SquatFeedback.noPerson
+        ? noPersonCooldown
+        : cueCooldown;
+    await _handleCue(cue, cooldown: cooldown, now: timestamp);
+  }
+
+  /// Processes a new push-up tracker snapshot.
+  Future<void> handlePushUp(PushUpSnapshot snapshot, {DateTime? now}) async {
+    final timestamp = now ?? DateTime.now();
+
+    if (snapshot.repCount < _lastPushUpReps) {
+      _lastPushUpReps = snapshot.repCount;
+    } else if (snapshot.repCount > _lastPushUpReps) {
+      _lastPushUpReps = snapshot.repCount;
+      _lastCue = null;
+      await _speakImmediate(numberToWord(snapshot.repCount));
+      return;
+    }
+
+    final cue = switch (snapshot.feedback) {
+      PushUpFeedback.goLower => 'Go lower',
+      PushUpFeedback.notInPosition => 'Get into push-up position',
+      PushUpFeedback.noPerson => 'Step into frame',
+      PushUpFeedback.ready ||
+      PushUpFeedback.goodDepth ||
+      PushUpFeedback.repCounted => null,
+    };
+
+    final cooldown = snapshot.feedback == PushUpFeedback.noPerson
+        ? noPersonCooldown
+        : cueCooldown;
+    await _handleCue(cue, cooldown: cooldown, now: timestamp);
+  }
+
+  /// Processes a new plank tracker snapshot.
+  Future<void> handlePlank(PlankSnapshot snapshot, {DateTime? now}) async {
+    final timestamp = now ?? DateTime.now();
+
+    final currentMilestone =
+        (snapshot.elapsed.inSeconds ~/ plankMilestoneSeconds) *
+        plankMilestoneSeconds;
+    if (snapshot.elapsed == Duration.zero) {
+      _lastPlankMilestone = 0;
+    } else if (snapshot.isRunning &&
+        currentMilestone >= plankMilestoneSeconds &&
+        currentMilestone > _lastPlankMilestone) {
+      _lastPlankMilestone = currentMilestone;
+      _lastCue = null;
+      await _speakImmediate('$currentMilestone seconds');
+      return;
+    }
+
+    // Do NOT announce resume (goodForm) or ready.
+    final cue = switch (snapshot.feedback) {
+      PlankFeedback.hipsTooHigh => 'Hips too high',
+      PlankFeedback.hipsTooLow => 'Hips too low',
+      PlankFeedback.notInPosition => 'Get into plank position',
+      PlankFeedback.noPerson => 'Step into frame',
+      PlankFeedback.ready || PlankFeedback.goodForm => null,
+    };
+
+    final cooldown = snapshot.feedback == PlankFeedback.noPerson
+        ? noPersonCooldown
+        : cueCooldown;
+    await _handleCue(cue, cooldown: cooldown, now: timestamp);
+  }
+
+  /// Stops speech and resets transition state when switching exercises.
+  Future<void> onExerciseChanged() async {
+    _lastCue = null;
+    await coach.stop();
+  }
+
+  /// Stops speech and resets milestone/rep tracking for [exercise].
+  Future<void> onReset(WorkoutExercise exercise) async {
+    _lastCue = null;
+    switch (exercise) {
+      case WorkoutExercise.squat:
+        _lastSquatReps = 0;
+      case WorkoutExercise.pushUp:
+        _lastPushUpReps = 0;
+      case WorkoutExercise.plank:
+        _lastPlankMilestone = 0;
+    }
+    await coach.stop();
+  }
+
+  /// Stops speech immediately when the camera pauses or screen backgrounds.
+  Future<void> stop() => coach.stop();
+
+  Future<void> _handleCue(
+    String? cue, {
+    required Duration cooldown,
+    required DateTime now,
+  }) async {
+    if (cue == null) {
+      _lastCue = null;
+      return;
+    }
+
+    // Speak only when changing into this cue state.
+    if (cue == _lastCue) {
+      return;
+    }
+
+    _lastCue = cue;
+
+    final lastTime = _lastSpokenAt[cue];
+    if (lastTime != null && now.difference(lastTime) < cooldown) {
+      return;
+    }
+
+    _lastSpokenAt[cue] = now;
+    await _speakImmediate(cue);
+  }
+
+  Future<void> _speakImmediate(String text) async {
+    if (_isMuted) return;
+    await coach.speak(text);
+  }
+
+  /// Converts a positive rep count into a concise spoken English number word.
+  static String numberToWord(int value) {
+    if (value < 0 || value >= 100) return '$value';
+
+    const ones = [
+      'Zero',
+      'One',
+      'Two',
+      'Three',
+      'Four',
+      'Five',
+      'Six',
+      'Seven',
+      'Eight',
+      'Nine',
+      'Ten',
+      'Eleven',
+      'Twelve',
+      'Thirteen',
+      'Fourteen',
+      'Fifteen',
+      'Sixteen',
+      'Seventeen',
+      'Eighteen',
+      'Nineteen',
+    ];
+    const tens = [
+      '',
+      '',
+      'Twenty',
+      'Thirty',
+      'Forty',
+      'Fifty',
+      'Sixty',
+      'Seventy',
+      'Eighty',
+      'Ninety',
+    ];
+
+    if (value < 20) return ones[value];
+    final tenPart = tens[value ~/ 10];
+    final onePart = value % 10;
+    if (onePart == 0) return tenPart;
+    return '$tenPart ${ones[onePart].toLowerCase()}';
+  }
+}

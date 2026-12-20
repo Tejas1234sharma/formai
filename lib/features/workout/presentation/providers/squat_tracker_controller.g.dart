@@ -8,18 +8,18 @@ part of 'squat_tracker_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Connects live [PoseDetectionResult] frames to [AngleSmoother] and
-/// [SquatRepCounter] for real-time squat rep counting.
+/// Connects live [PoseDetectionResult] frames to [PosePostureHelper],
+/// [AngleSmoother], and [SquatRepCounter] for real-time squat rep counting.
 
 @ProviderFor(SquatTrackerController)
 final squatTrackerControllerProvider = SquatTrackerControllerProvider._();
 
-/// Connects live [PoseDetectionResult] frames to [AngleSmoother] and
-/// [SquatRepCounter] for real-time squat rep counting.
+/// Connects live [PoseDetectionResult] frames to [PosePostureHelper],
+/// [AngleSmoother], and [SquatRepCounter] for real-time squat rep counting.
 final class SquatTrackerControllerProvider
     extends $NotifierProvider<SquatTrackerController, SquatSnapshot> {
-  /// Connects live [PoseDetectionResult] frames to [AngleSmoother] and
-  /// [SquatRepCounter] for real-time squat rep counting.
+  /// Connects live [PoseDetectionResult] frames to [PosePostureHelper],
+  /// [AngleSmoother], and [SquatRepCounter] for real-time squat rep counting.
   SquatTrackerControllerProvider._()
     : super(
         from: null,
@@ -48,10 +48,10 @@ final class SquatTrackerControllerProvider
 }
 
 String _$squatTrackerControllerHash() =>
-    r'a1b0e03a722376ccf52fa3821c9f76f14306148e';
+    r'6daa217b8c8cf4621a59a3a1c0fba9cfe610e006';
 
-/// Connects live [PoseDetectionResult] frames to [AngleSmoother] and
-/// [SquatRepCounter] for real-time squat rep counting.
+/// Connects live [PoseDetectionResult] frames to [PosePostureHelper],
+/// [AngleSmoother], and [SquatRepCounter] for real-time squat rep counting.
 
 abstract class _$SquatTrackerController extends $Notifier<SquatSnapshot> {
   SquatSnapshot build();

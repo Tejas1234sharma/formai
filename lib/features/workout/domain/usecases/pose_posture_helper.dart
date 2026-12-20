@@ -4,6 +4,7 @@ import '../../../pose/domain/entities/body_side.dart';
 import '../../../pose/domain/entities/pose_detection_result.dart';
 import '../../../pose/domain/entities/pose_joint.dart';
 import '../../../pose/domain/usecases/joint_angle_calculator.dart';
+import '../entities/plank_state.dart';
 
 /// Pure-Dart posture validation and noise-resistant joint angle extraction.
 ///
@@ -144,6 +145,108 @@ abstract final class PosePostureHelper {
     return _combineSides(left, right);
   }
 
+  /// True when the user's torso is approximately horizontal (plank posture).
+  static bool isPlankPosition(
+    PoseDetectionResult pose, {
+    double minConfidence = 0.6,
+  }) {
+    return isPushUpPosition(pose, minConfidence: minConfidence);
+  }
+
+  /// Extracts shoulder–hip–ankle alignment for plank form tracking.
+  ///
+  /// Uses the cleaner side when one side is substantially more confident,
+  /// averages both angles when confidence is comparable, and returns `null`
+  /// when neither side meets [minConfidence].
+  static PlankAlignment? extractPlankAlignment(
+    PoseDetectionResult pose, {
+    double minConfidence = liveMinConfidence,
+  }) {
+    final left = _sidePlankAlignment(
+      pose,
+      shoulderJoint: PoseJoint.leftShoulder,
+      hipJoint: PoseJoint.leftHip,
+      ankleJoint: PoseJoint.leftAnkle,
+      minConfidence: minConfidence,
+    );
+    final right = _sidePlankAlignment(
+      pose,
+      shoulderJoint: PoseJoint.rightShoulder,
+      hipJoint: PoseJoint.rightHip,
+      ankleJoint: PoseJoint.rightAnkle,
+      minConfidence: minConfidence,
+    );
+
+    if (left == null && right == null) return null;
+    if (left == null) return right!.alignment;
+    if (right == null) return left.alignment;
+
+    final gap = left.confidence - right.confidence;
+    if (gap.abs() > sideConfidenceGap) {
+      return gap > 0 ? left.alignment : right.alignment;
+    }
+
+    final avgAngle = (left.alignment.angleDegrees + right.alignment.angleDegrees) / 2.0;
+    final avgDeviation = (180.0 - avgAngle).clamp(0.0, 180.0);
+    final primaryDirection = gap >= 0
+        ? left.alignment.direction
+        : right.alignment.direction;
+    return PlankAlignment(
+      angleDegrees: avgAngle,
+      deviationDegrees: avgDeviation,
+      direction: primaryDirection,
+    );
+  }
+
+  static _ScoredPlankAlignment? _sidePlankAlignment(
+    PoseDetectionResult pose, {
+    required PoseJoint shoulderJoint,
+    required PoseJoint hipJoint,
+    required PoseJoint ankleJoint,
+    required double minConfidence,
+  }) {
+    final angle = JointAngleCalculator.angleForJoints(
+      pose,
+      shoulderJoint,
+      hipJoint,
+      ankleJoint,
+      minConfidence: minConfidence,
+    );
+    if (angle == null) return null;
+
+    final shoulder = pose.landmarks[shoulderJoint]!;
+    final hip = pose.landmarks[hipJoint]!;
+    final ankle = pose.landmarks[ankleJoint]!;
+    final deviation = (180.0 - angle).clamp(0.0, 180.0);
+
+    // Compare hip vertical position against the shoulder–ankle line.
+    // In upright image coordinates, +y points downward:
+    //   hip.y > lineY -> hip sagging below line (hipsTooLow)
+    //   hip.y < lineY -> hip piked above line (hipsTooHigh)
+    var direction = PlankHipDirection.aligned;
+    final dx = ankle.x - shoulder.x;
+    if (dx.abs() > 1e-6) {
+      final t = (hip.x - shoulder.x) / dx;
+      final lineY = shoulder.y + t * (ankle.y - shoulder.y);
+      if (hip.y > lineY) {
+        direction = PlankHipDirection.hipsTooLow;
+      } else if (hip.y < lineY) {
+        direction = PlankHipDirection.hipsTooHigh;
+      }
+    }
+
+    final confidence =
+        (shoulder.likelihood + hip.likelihood + ankle.likelihood) / 3.0;
+    return _ScoredPlankAlignment(
+      alignment: PlankAlignment(
+        angleDegrees: angle,
+        deviationDegrees: deviation,
+        direction: direction,
+      ),
+      confidence: confidence,
+    );
+  }
+
   static _ScoredAngle? _sideTorsoAngle(
     PoseDetectionResult pose, {
     required PoseJoint shoulderJoint,
@@ -201,5 +304,15 @@ class _ScoredAngle {
   const _ScoredAngle({required this.angle, required this.confidence});
 
   final double angle;
+  final double confidence;
+}
+
+class _ScoredPlankAlignment {
+  const _ScoredPlankAlignment({
+    required this.alignment,
+    required this.confidence,
+  });
+
+  final PlankAlignment alignment;
   final double confidence;
 }

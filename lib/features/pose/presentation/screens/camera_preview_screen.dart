@@ -6,9 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
+import '../../../workout/presentation/providers/plank_tracker_controller.dart';
 import '../../../workout/presentation/providers/push_up_tracker_controller.dart';
 import '../../../workout/presentation/providers/squat_tracker_controller.dart';
+import '../../../workout/presentation/providers/voice_coaching_controller.dart';
 import '../../../workout/presentation/widgets/exercise_selector.dart';
+import '../../../workout/presentation/widgets/plank_hud_overlay.dart';
 import '../../../workout/presentation/widgets/push_up_hud_overlay.dart';
 import '../../../workout/presentation/widgets/squat_hud_overlay.dart';
 import '../providers/camera_preview_controller.dart';
@@ -45,11 +48,13 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final cameraController = ref.read(cameraPreviewControllerProvider.notifier);
     final poseController = ref.read(poseDetectionControllerProvider.notifier);
+    final voiceController = ref.read(voiceCoachingControllerProvider.notifier);
     switch (state) {
       case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
       case AppLifecycleState.detached:
+        voiceController.stopSpeaking();
         unawaited(poseController.detachSession());
         unawaited(cameraController.pauseCamera());
       case AppLifecycleState.resumed:
@@ -76,16 +81,36 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
       }
     });
 
+    ref.listen(selectedExerciseProvider, (previous, next) {
+      if (previous != null && previous != next) {
+        ref.read(voiceCoachingControllerProvider.notifier).onExerciseChanged();
+      }
+    });
+
     ref.listen(poseDetectionControllerProvider.select((s) => s.pose), (
       previous,
       next,
     ) {
       final selected = ref.read(selectedExerciseProvider);
+      final voiceController = ref.read(
+        voiceCoachingControllerProvider.notifier,
+      );
       switch (selected) {
         case WorkoutExercise.squat:
           ref.read(squatTrackerControllerProvider.notifier).updatePose(next);
+          voiceController.onSquatUpdate(
+            ref.read(squatTrackerControllerProvider),
+          );
         case WorkoutExercise.pushUp:
           ref.read(pushUpTrackerControllerProvider.notifier).updatePose(next);
+          voiceController.onPushUpUpdate(
+            ref.read(pushUpTrackerControllerProvider),
+          );
+        case WorkoutExercise.plank:
+          ref.read(plankTrackerControllerProvider.notifier).updatePose(next);
+          voiceController.onPlankUpdate(
+            ref.read(plankTrackerControllerProvider),
+          );
       }
     });
 
@@ -94,12 +119,16 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     final selectedExercise = ref.watch(selectedExerciseProvider);
     final squatState = ref.watch(squatTrackerControllerProvider);
     final pushUpState = ref.watch(pushUpTrackerControllerProvider);
+    final plankState = ref.watch(plankTrackerControllerProvider);
+    final isMuted = ref.watch(voiceCoachingControllerProvider);
     final controller = ref.read(cameraPreviewControllerProvider.notifier);
     final selectedExerciseController = ref.read(
       selectedExerciseProvider.notifier,
     );
     final squatController = ref.read(squatTrackerControllerProvider.notifier);
     final pushUpController = ref.read(pushUpTrackerControllerProvider.notifier);
+    final plankController = ref.read(plankTrackerControllerProvider.notifier);
+    final voiceController = ref.read(voiceCoachingControllerProvider.notifier);
 
     return Scaffold(
       body: switch (cameraState) {
@@ -156,6 +185,8 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
             pose: poseState.pose,
             fps: poseState.fps,
             targetFps: poseState.targetFps,
+            isMuted: isMuted,
+            onToggleMute: voiceController.toggleMute,
             bottomHud: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -167,11 +198,24 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                 switch (selectedExercise) {
                   WorkoutExercise.squat => SquatHudOverlay(
                     snapshot: squatState,
-                    onReset: squatController.reset,
+                    onReset: () {
+                      squatController.reset();
+                      voiceController.onReset(WorkoutExercise.squat);
+                    },
                   ),
                   WorkoutExercise.pushUp => PushUpHudOverlay(
                     snapshot: pushUpState,
-                    onReset: pushUpController.reset,
+                    onReset: () {
+                      pushUpController.reset();
+                      voiceController.onReset(WorkoutExercise.pushUp);
+                    },
+                  ),
+                  WorkoutExercise.plank => PlankHudOverlay(
+                    snapshot: plankState,
+                    onReset: () {
+                      plankController.reset();
+                      voiceController.onReset(WorkoutExercise.plank);
+                    },
                   ),
                 },
               ],

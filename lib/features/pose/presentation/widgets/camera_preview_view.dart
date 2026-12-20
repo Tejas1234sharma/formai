@@ -19,6 +19,8 @@ class CameraPreviewView extends StatelessWidget {
     this.fps = 0,
     this.targetFps = 18,
     this.bottomHud,
+    this.isMuted = false,
+    this.onToggleMute,
     super.key,
   });
 
@@ -32,6 +34,8 @@ class CameraPreviewView extends StatelessWidget {
   final double fps;
   final int targetFps;
   final Widget? bottomHud;
+  final bool isMuted;
+  final VoidCallback? onToggleMute;
 
   @override
   Widget build(BuildContext context) {
@@ -109,16 +113,34 @@ class CameraPreviewView extends StatelessWidget {
                     bottomHud!,
                     const SizedBox(height: 12),
                   ],
-                  if (canSwitchCamera)
+                  if (canSwitchCamera || onToggleMute != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: _OverlayCircleButton(
-                        icon: Icons.cameraswitch_outlined,
-                        tooltip: 'Switch camera',
-                        size: 56,
-                        iconSize: 26,
-                        onPressed: isSwitching ? null : onSwitchCamera,
-                        isLoading: isSwitching,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (canSwitchCamera)
+                            _OverlayCircleButton(
+                              icon: Icons.cameraswitch_outlined,
+                              tooltip: 'Switch camera',
+                              size: 56,
+                              iconSize: 26,
+                              onPressed: isSwitching ? null : onSwitchCamera,
+                              isLoading: isSwitching,
+                            ),
+                          if (canSwitchCamera && onToggleMute != null)
+                            const SizedBox(width: 20),
+                          if (onToggleMute != null)
+                            _OverlayCircleButton(
+                              icon: isMuted
+                                  ? Icons.volume_off_outlined
+                                  : Icons.volume_up_outlined,
+                              tooltip: isMuted ? 'Unmute voice' : 'Mute voice',
+                              size: 56,
+                              iconSize: 26,
+                              onPressed: onToggleMute,
+                            ),
+                        ],
                       ),
                     ),
                 ],
