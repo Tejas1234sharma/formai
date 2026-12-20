@@ -148,7 +148,7 @@ final class CameraPreviewControllerProvider
 }
 
 String _$cameraPreviewControllerHash() =>
-    r'232ca1df2bdd0e0aa68dac02c8e5c54ba9aa3723';
+    r'392211ed80006b6b2f0372c3783e3e6b57d45e75';
 
 /// Manages camera permission flow, preview initialization, lens switching,
 /// and app lifecycle pause/resume for the pose camera screen.

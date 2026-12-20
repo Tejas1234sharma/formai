@@ -1,4 +1,6 @@
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/camera_lens.dart';
@@ -11,8 +13,20 @@ abstract interface class CameraSession {
   /// Width-to-height aspect ratio reported by the camera sensor in landscape.
   double get aspectRatio;
 
+  /// Sensor orientation in clockwise degrees (typically 90 or 270 on mobile).
+  int get sensorOrientation;
+
+  /// Current device orientation reported by the camera controller.
+  DeviceOrientation get deviceOrientation;
+
   /// Builds the live camera preview widget.
   Widget buildPreview();
+
+  /// Starts streaming raw camera frames to [onFrame].
+  Future<void> startImageStream(void Function(CameraImage image) onFrame);
+
+  /// Stops the active image stream, if running.
+  Future<void> stopImageStream();
 
   /// Releases camera hardware resources.
   Future<void> dispose();
@@ -36,6 +50,7 @@ class DeviceCameraSession implements CameraSession {
 
   final CameraController controller;
   bool _isDisposing = false;
+  bool _isStreaming = false;
 
   @override
   double get aspectRatio {
@@ -43,6 +58,17 @@ class DeviceCameraSession implements CameraSession {
       return 1.0;
     }
     return controller.value.aspectRatio;
+  }
+
+  @override
+  int get sensorOrientation => controller.description.sensorOrientation;
+
+  @override
+  DeviceOrientation get deviceOrientation {
+    if (_isDisposing || !controller.value.isInitialized) {
+      return DeviceOrientation.portraitUp;
+    }
+    return controller.value.deviceOrientation;
   }
 
   @override
@@ -57,9 +83,38 @@ class DeviceCameraSession implements CameraSession {
   }
 
   @override
+  Future<void> startImageStream(void Function(CameraImage image) onFrame) async {
+    if (_isDisposing || !controller.value.isInitialized || _isStreaming) {
+      return;
+    }
+    _isStreaming = true;
+    try {
+      await controller.startImageStream(onFrame);
+    } catch (_) {
+      _isStreaming = false;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> stopImageStream() async {
+    if (!_isStreaming) return;
+    _isStreaming = false;
+    if (!controller.value.isInitialized) return;
+    try {
+      if (controller.value.isStreamingImages) {
+        await controller.stopImageStream();
+      }
+    } on CameraException {
+      // Ignore stop errors if the camera is already tearing down.
+    }
+  }
+
+  @override
   Future<void> dispose() async {
     if (_isDisposing) return;
     _isDisposing = true;
+    await stopImageStream();
     // Allow any mounted CameraPreview widget to unmount before disposing.
     await Future<void>.delayed(const Duration(milliseconds: 32));
     await controller.dispose();
@@ -107,10 +162,16 @@ class DeviceCameraService implements CameraService {
     );
     final resolvedLens = _toCameraLens(description.lensDirection) ?? lens;
 
+    // NV21 on Android (ML Kit / CameraX) and BGRA8888 on iOS.
+    final imageFormatGroup = defaultTargetPlatform == TargetPlatform.iOS
+        ? ImageFormatGroup.bgra8888
+        : ImageFormatGroup.nv21;
+
     final controller = CameraController(
       description,
-      ResolutionPreset.high,
+      ResolutionPreset.medium,
       enableAudio: false,
+      imageFormatGroup: imageFormatGroup,
     );
 
     try {

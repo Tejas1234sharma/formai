@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:form_ai/features/pose/domain/entities/camera_lens.dart';
 import 'package:form_ai/features/pose/domain/entities/camera_permission_state.dart';
 import 'package:form_ai/features/pose/presentation/providers/camera_preview_controller.dart';
+import 'package:form_ai/features/pose/presentation/providers/pose_detection_controller.dart';
 import 'package:form_ai/features/pose/presentation/screens/camera_preview_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/pose/camera_preview_controller_test.dart';
+import '../features/pose/pose_detection_controller_test.dart';
 
 void main() {
   Widget buildTestApp({
@@ -17,6 +19,9 @@ void main() {
       overrides: [
         cameraPermissionRepositoryProvider.overrideWithValue(permissionRepo),
         cameraServiceProvider.overrideWithValue(cameraService),
+        poseDetectorServiceProvider.overrideWithValue(
+          FakePoseDetectorService(),
+        ),
       ],
       child: const MaterialApp(home: CameraPreviewScreen()),
     );

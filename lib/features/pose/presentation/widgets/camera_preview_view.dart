@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/datasources/camera_service.dart';
 import '../../domain/entities/camera_lens.dart';
+import '../../domain/entities/pose_detection_result.dart';
+import 'pose_skeleton_painter.dart';
 
-/// Full-screen live camera preview with minimal back and camera-switch controls.
+/// Full-screen live camera preview with skeleton overlay, FPS badge, and
+/// minimal back / camera-switch controls.
 class CameraPreviewView extends StatelessWidget {
   const CameraPreviewView({
     required this.session,
@@ -12,6 +15,9 @@ class CameraPreviewView extends StatelessWidget {
     required this.isSwitching,
     required this.onSwitchCamera,
     required this.onBack,
+    this.pose,
+    this.fps = 0,
+    this.targetFps = 18,
     super.key,
   });
 
@@ -21,6 +27,9 @@ class CameraPreviewView extends StatelessWidget {
   final bool isSwitching;
   final VoidCallback onSwitchCamera;
   final VoidCallback onBack;
+  final PoseDetectionResult? pose;
+  final double fps;
+  final int targetFps;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +61,11 @@ class CameraPreviewView extends StatelessWidget {
                 ),
               );
             },
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(painter: PoseSkeletonPainter(pose: pose)),
+            ),
           ),
           SafeArea(
             child: Padding(
@@ -85,7 +99,7 @@ class CameraPreviewView extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 48),
+                      _FpsBadge(fps: fps, targetFps: targetFps),
                     ],
                   ),
                   const Spacer(),
@@ -106,6 +120,56 @@ class CameraPreviewView extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FpsBadge extends StatelessWidget {
+  const _FpsBadge({required this.fps, required this.targetFps});
+
+  final double fps;
+  final int targetFps;
+
+  @override
+  Widget build(BuildContext context) {
+    final isSmooth = fps >= 12;
+    final indicatorColor = fps == 0
+        ? Colors.grey
+        : isSmooth
+        ? const Color(0xFF00E5C4)
+        : Colors.amber;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.black54,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: indicatorColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '${fps.toStringAsFixed(0)}/$targetFps FPS',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

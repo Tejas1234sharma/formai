@@ -1,3 +1,5 @@
+import 'package:camera/camera.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:form_ai/features/pose/data/datasources/camera_service.dart';
@@ -41,7 +43,12 @@ class FakeCameraPermissionRepository implements CameraPermissionRepository {
 }
 
 class FakeCameraSession implements CameraSession {
-  FakeCameraSession({required this.lens, this.onDispose});
+  FakeCameraSession({
+    required this.lens,
+    this.onDispose,
+    this.sensorOrientation = 90,
+    this.deviceOrientation = DeviceOrientation.portraitUp,
+  });
 
   @override
   final CameraLens lens;
@@ -51,13 +58,38 @@ class FakeCameraSession implements CameraSession {
   @override
   double get aspectRatio => 16 / 9;
 
+  @override
+  final int sensorOrientation;
+
+  @override
+  final DeviceOrientation deviceOrientation;
+
   bool isDisposed = false;
+  bool isStreaming = false;
+  void Function(CameraImage image)? onFrame;
 
   @override
   Widget buildPreview() => SizedBox(key: ValueKey('preview-${lens.name}'));
 
   @override
+  Future<void> startImageStream(void Function(CameraImage image) onFrame) async {
+    isStreaming = true;
+    this.onFrame = onFrame;
+  }
+
+  @override
+  Future<void> stopImageStream() async {
+    isStreaming = false;
+    onFrame = null;
+  }
+
+  void emitFrame(CameraImage image) {
+    onFrame?.call(image);
+  }
+
+  @override
   Future<void> dispose() async {
+    await stopImageStream();
     onDispose?.call();
     isDisposed = true;
   }
@@ -301,6 +333,7 @@ void main() {
 
       final session = cameraService.sessions.single;
       container.dispose();
+      await _flushMicrotasks();
       expect(session.isDisposed, isTrue);
     });
 

@@ -7,11 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/router/app_routes.dart';
 import '../providers/camera_preview_controller.dart';
 import '../providers/camera_preview_state.dart';
+import '../providers/pose_detection_controller.dart';
 import '../widgets/camera_error_view.dart';
 import '../widgets/camera_permission_explanation_view.dart';
 import '../widgets/camera_preview_view.dart';
 
-/// Full-screen camera preview route (no pose detection yet).
+/// Full-screen camera preview route with real-time on-device pose overlay.
 class CameraPreviewScreen extends ConsumerStatefulWidget {
   const CameraPreviewScreen({super.key});
 
@@ -36,15 +37,17 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final controller = ref.read(cameraPreviewControllerProvider.notifier);
+    final cameraController = ref.read(cameraPreviewControllerProvider.notifier);
+    final poseController = ref.read(poseDetectionControllerProvider.notifier);
     switch (state) {
       case AppLifecycleState.inactive:
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
       case AppLifecycleState.detached:
-        unawaited(controller.pauseCamera());
+        unawaited(poseController.detachSession());
+        unawaited(cameraController.pauseCamera());
       case AppLifecycleState.resumed:
-        unawaited(controller.resumeCamera());
+        unawaited(cameraController.resumeCamera());
     }
   }
 
@@ -58,11 +61,21 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(cameraPreviewControllerProvider);
+    ref.listen(cameraPreviewControllerProvider, (previous, next) {
+      final poseController = ref.read(poseDetectionControllerProvider.notifier);
+      if (next is CameraReady) {
+        unawaited(poseController.attachSession(next.session));
+      } else if (previous is CameraReady) {
+        unawaited(poseController.detachSession());
+      }
+    });
+
+    final cameraState = ref.watch(cameraPreviewControllerProvider);
+    final poseState = ref.watch(poseDetectionControllerProvider);
     final controller = ref.read(cameraPreviewControllerProvider.notifier);
 
     return Scaffold(
-      body: switch (state) {
+      body: switch (cameraState) {
         CameraCheckingPermission() => const Center(
           child: CircularProgressIndicator(),
         ),
@@ -113,6 +126,9 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
             isSwitching: isSwitching,
             onSwitchCamera: () => unawaited(controller.switchCamera()),
             onBack: _handleBack,
+            pose: poseState.pose,
+            fps: poseState.fps,
+            targetFps: poseState.targetFps,
           ),
         CameraPreviewError(:final message) => CameraErrorView(
           icon: Icons.error_outline,
