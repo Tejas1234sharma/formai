@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:form_ai/features/pose/domain/entities/camera_lens.dart';
 import 'package:form_ai/features/pose/domain/entities/camera_permission_state.dart';
+import 'package:form_ai/features/history/presentation/providers/history_providers.dart';
 import 'package:form_ai/features/pose/presentation/providers/camera_preview_controller.dart';
 import 'package:form_ai/features/pose/presentation/providers/pose_detection_controller.dart';
 import 'package:form_ai/features/pose/presentation/screens/camera_preview_screen.dart';
@@ -11,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/pose/camera_preview_controller_test.dart';
 import '../features/pose/pose_detection_controller_test.dart';
 import '../features/workout/voice_coaching_policy_test.dart';
+import 'history_screen_test.dart';
 
 void main() {
   Widget buildTestApp({
@@ -25,6 +27,9 @@ void main() {
           FakePoseDetectorService(),
         ),
         voiceCoachProvider.overrideWithValue(FakeVoiceCoach()),
+        workoutHistoryRepositoryProvider.overrideWithValue(
+          FakeWorkoutHistoryRepository(),
+        ),
       ],
       child: const MaterialApp(home: CameraPreviewScreen()),
     );
@@ -145,6 +150,7 @@ void main() {
     expect(find.byTooltip('Reset timer'), findsOneWidget);
 
     expect(find.byTooltip('Mute voice'), findsOneWidget);
+    expect(find.text('Finish'), findsOneWidget);
     await tester.tap(find.byTooltip('Mute voice'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Unmute voice'), findsOneWidget);

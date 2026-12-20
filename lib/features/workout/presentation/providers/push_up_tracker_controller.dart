@@ -10,7 +10,10 @@ import '../../domain/usecases/push_up_rep_counter.dart';
 part 'push_up_tracker_controller.g.dart';
 
 /// Holds the currently selected live-tracked exercise on the `/pose` screen.
-@riverpod
+///
+/// Kept alive so selecting an exercise from the detail screen persists into
+/// the `/pose` route when navigating.
+@Riverpod(keepAlive: true)
 class SelectedExercise extends _$SelectedExercise {
   @override
   WorkoutExercise build() => WorkoutExercise.squat;

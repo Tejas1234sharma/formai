@@ -21,6 +21,7 @@ class CameraPreviewView extends StatelessWidget {
     this.bottomHud,
     this.isMuted = false,
     this.onToggleMute,
+    this.onFinish,
     super.key,
   });
 
@@ -36,6 +37,7 @@ class CameraPreviewView extends StatelessWidget {
   final Widget? bottomHud;
   final bool isMuted;
   final VoidCallback? onToggleMute;
+  final VoidCallback? onFinish;
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +115,7 @@ class CameraPreviewView extends StatelessWidget {
                     bottomHud!,
                     const SizedBox(height: 12),
                   ],
-                  if (canSwitchCamera || onToggleMute != null)
+                  if (canSwitchCamera || onToggleMute != null || onFinish != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
@@ -123,23 +125,43 @@ class CameraPreviewView extends StatelessWidget {
                             _OverlayCircleButton(
                               icon: Icons.cameraswitch_outlined,
                               tooltip: 'Switch camera',
-                              size: 56,
-                              iconSize: 26,
+                              size: 52,
+                              iconSize: 24,
                               onPressed: isSwitching ? null : onSwitchCamera,
                               isLoading: isSwitching,
                             ),
-                          if (canSwitchCamera && onToggleMute != null)
-                            const SizedBox(width: 20),
-                          if (onToggleMute != null)
+                          if (onFinish != null) ...[
+                            if (canSwitchCamera) const SizedBox(width: 16),
+                            FilledButton.icon(
+                              onPressed: onFinish,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFF00E5C4),
+                                foregroundColor: Colors.black,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 14,
+                                ),
+                              ),
+                              icon: const Icon(Icons.check, size: 20),
+                              label: const Text(
+                                'Finish',
+                                style: TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
+                          if (onToggleMute != null) ...[
+                            if (canSwitchCamera || onFinish != null)
+                              const SizedBox(width: 16),
                             _OverlayCircleButton(
                               icon: isMuted
                                   ? Icons.volume_off_outlined
                                   : Icons.volume_up_outlined,
                               tooltip: isMuted ? 'Unmute voice' : 'Mute voice',
-                              size: 56,
-                              iconSize: 26,
+                              size: 52,
+                              iconSize: 24,
                               onPressed: onToggleMute,
                             ),
+                          ],
                         ],
                       ),
                     ),

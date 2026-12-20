@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../history/domain/entities/workout_session_record.dart';
+import '../../../history/presentation/providers/history_providers.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
 import '../../../workout/presentation/providers/plank_tracker_controller.dart';
 import '../../../workout/presentation/providers/push_up_tracker_controller.dart';
@@ -32,9 +34,12 @@ class CameraPreviewScreen extends ConsumerStatefulWidget {
 
 class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     with WidgetsBindingObserver {
+  DateTime _sessionStartedAt = DateTime.now();
+
   @override
   void initState() {
     super.initState();
+    _sessionStartedAt = DateTime.now();
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -62,6 +67,81 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     }
   }
 
+  Future<void> _handleFinishSession() async {
+    final selected = ref.read(selectedExerciseProvider);
+    final voiceController = ref.read(voiceCoachingControllerProvider.notifier);
+    voiceController.stopSpeaking();
+
+    final endedAt = DateTime.now();
+    final sessionDuration = endedAt.isAfter(_sessionStartedAt)
+        ? endedAt.difference(_sessionStartedAt)
+        : Duration.zero;
+
+    int reps = 0;
+    Duration plankDuration = Duration.zero;
+    String summaryText;
+
+    switch (selected) {
+      case WorkoutExercise.squat:
+        reps = ref.read(squatTrackerControllerProvider).repCount;
+        summaryText = '$reps ${reps == 1 ? 'rep' : 'reps'}';
+      case WorkoutExercise.pushUp:
+        reps = ref.read(pushUpTrackerControllerProvider).repCount;
+        summaryText = '$reps ${reps == 1 ? 'rep' : 'reps'}';
+      case WorkoutExercise.plank:
+        plankDuration = ref.read(plankTrackerControllerProvider).elapsed;
+        final totalSeconds = plankDuration.inSeconds;
+        final mm = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+        final ss = (totalSeconds % 60).toString().padLeft(2, '0');
+        summaryText = '$mm:$ss hold';
+    }
+
+    final hasActivity = selected == WorkoutExercise.plank
+        ? plankDuration > Duration.zero
+        : reps > 0;
+
+    if (!hasActivity) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Complete at least 1 rep or hold a plank to save.'),
+        ),
+      );
+      return;
+    }
+
+    await ref
+        .read(workoutHistoryRepositoryProvider)
+        .saveSession(
+          NewWorkoutSession(
+            exercise: selected,
+            startedAt: _sessionStartedAt,
+            endedAt: endedAt,
+            reps: reps,
+            plankDuration: plankDuration,
+            sessionDuration: sessionDuration,
+          ),
+        );
+
+    switch (selected) {
+      case WorkoutExercise.squat:
+        ref.read(squatTrackerControllerProvider.notifier).reset();
+      case WorkoutExercise.pushUp:
+        ref.read(pushUpTrackerControllerProvider.notifier).reset();
+      case WorkoutExercise.plank:
+        ref.read(plankTrackerControllerProvider.notifier).reset();
+    }
+    voiceController.onReset(selected);
+    _sessionStartedAt = DateTime.now();
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Saved ${selected.label} ($summaryText) to History.'),
+      ),
+    );
+  }
+
   void _handleBack() {
     if (context.canPop()) {
       context.pop();
@@ -83,6 +163,7 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
 
     ref.listen(selectedExerciseProvider, (previous, next) {
       if (previous != null && previous != next) {
+        _sessionStartedAt = DateTime.now();
         ref.read(voiceCoachingControllerProvider.notifier).onExerciseChanged();
       }
     });
@@ -187,6 +268,7 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
             targetFps: poseState.targetFps,
             isMuted: isMuted,
             onToggleMute: voiceController.toggleMute,
+            onFinish: () => unawaited(_handleFinishSession()),
             bottomHud: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -199,6 +281,7 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                   WorkoutExercise.squat => SquatHudOverlay(
                     snapshot: squatState,
                     onReset: () {
+                      _sessionStartedAt = DateTime.now();
                       squatController.reset();
                       voiceController.onReset(WorkoutExercise.squat);
                     },
@@ -206,6 +289,7 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                   WorkoutExercise.pushUp => PushUpHudOverlay(
                     snapshot: pushUpState,
                     onReset: () {
+                      _sessionStartedAt = DateTime.now();
                       pushUpController.reset();
                       voiceController.onReset(WorkoutExercise.pushUp);
                     },
@@ -213,6 +297,7 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                   WorkoutExercise.plank => PlankHudOverlay(
                     snapshot: plankState,
                     onReset: () {
+                      _sessionStartedAt = DateTime.now();
                       plankController.reset();
                       voiceController.onReset(WorkoutExercise.plank);
                     },

@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/widgets/placeholder_screen.dart';
 import '../../core/widgets/scaffold_with_nav_bar.dart';
+import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/pose/presentation/screens/camera_preview_screen.dart';
 import 'app_routes.dart';
 
@@ -49,8 +50,7 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.historyPath,
                 name: AppRoutes.historyName,
-                builder: (context, state) =>
-                    const PlaceholderScreen(title: 'History'),
+                builder: (context, state) => const HistoryScreen(),
               ),
             ],
           ),
