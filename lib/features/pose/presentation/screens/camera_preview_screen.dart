@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../workout/presentation/providers/squat_tracker_controller.dart';
+import '../../../workout/presentation/widgets/squat_hud_overlay.dart';
 import '../providers/camera_preview_controller.dart';
 import '../providers/camera_preview_state.dart';
 import '../providers/pose_detection_controller.dart';
@@ -70,9 +72,18 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
       }
     });
 
+    ref.listen(poseDetectionControllerProvider.select((s) => s.pose), (
+      previous,
+      next,
+    ) {
+      ref.read(squatTrackerControllerProvider.notifier).updatePose(next);
+    });
+
     final cameraState = ref.watch(cameraPreviewControllerProvider);
     final poseState = ref.watch(poseDetectionControllerProvider);
+    final squatState = ref.watch(squatTrackerControllerProvider);
     final controller = ref.read(cameraPreviewControllerProvider.notifier);
+    final squatController = ref.read(squatTrackerControllerProvider.notifier);
 
     return Scaffold(
       body: switch (cameraState) {
@@ -129,6 +140,10 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
             pose: poseState.pose,
             fps: poseState.fps,
             targetFps: poseState.targetFps,
+            bottomHud: SquatHudOverlay(
+              snapshot: squatState,
+              onReset: squatController.reset,
+            ),
           ),
         CameraPreviewError(:final message) => CameraErrorView(
           icon: Icons.error_outline,

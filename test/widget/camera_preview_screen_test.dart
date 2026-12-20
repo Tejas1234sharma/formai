@@ -121,5 +121,8 @@ void main() {
 
     expect(find.text('Back Camera'), findsOneWidget);
     expect(find.byKey(const ValueKey('preview-back')), findsOneWidget);
+    expect(find.byKey(const ValueKey('squat-rep-count')), findsOneWidget);
+    expect(find.text('REPS'), findsOneWidget);
+    expect(find.byTooltip('Reset reps'), findsOneWidget);
   });
 }

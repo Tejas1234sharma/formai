@@ -18,6 +18,7 @@ class CameraPreviewView extends StatelessWidget {
     this.pose,
     this.fps = 0,
     this.targetFps = 18,
+    this.bottomHud,
     super.key,
   });
 
@@ -30,6 +31,7 @@ class CameraPreviewView extends StatelessWidget {
   final PoseDetectionResult? pose;
   final double fps;
   final int targetFps;
+  final Widget? bottomHud;
 
   @override
   Widget build(BuildContext context) {
@@ -103,14 +105,18 @@ class CameraPreviewView extends StatelessWidget {
                     ],
                   ),
                   const Spacer(),
+                  if (bottomHud != null) ...[
+                    bottomHud!,
+                    const SizedBox(height: 12),
+                  ],
                   if (canSwitchCamera)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.only(bottom: 8),
                       child: _OverlayCircleButton(
                         icon: Icons.cameraswitch_outlined,
                         tooltip: 'Switch camera',
-                        size: 60,
-                        iconSize: 28,
+                        size: 56,
+                        iconSize: 26,
                         onPressed: isSwitching ? null : onSwitchCamera,
                         isLoading: isSwitching,
                       ),

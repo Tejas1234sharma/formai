@@ -62,7 +62,7 @@ final class PoseDetectorServiceProvider
 }
 
 String _$poseDetectorServiceHash() =>
-    r'3c96e7fbd06006894bf325d4f280a9c70a63038a';
+    r'3be6dbf6dba2b9866cb8d08d02c9214f677c4ff7';
 
 /// Manages camera frame streaming, throttling, ML Kit inference, and FPS
 /// reporting for the `/pose` preview screen.
@@ -104,7 +104,7 @@ final class PoseDetectionControllerProvider
 }
 
 String _$poseDetectionControllerHash() =>
-    r'59125a5cd122526719b3cebe0a5e715d7333997d';
+    r'73427c8d1620a67799e829932b330fd6e601b559';
 
 /// Manages camera frame streaming, throttling, ML Kit inference, and FPS
 /// reporting for the `/pose` preview screen.
