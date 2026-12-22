@@ -9,21 +9,30 @@ part of 'push_up_tracker_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Holds the currently selected live-tracked exercise on the `/pose` screen.
+///
+/// Kept alive so selecting an exercise from the detail screen persists into
+/// the `/pose` route when navigating.
 
 @ProviderFor(SelectedExercise)
 final selectedExerciseProvider = SelectedExerciseProvider._();
 
 /// Holds the currently selected live-tracked exercise on the `/pose` screen.
+///
+/// Kept alive so selecting an exercise from the detail screen persists into
+/// the `/pose` route when navigating.
 final class SelectedExerciseProvider
     extends $NotifierProvider<SelectedExercise, WorkoutExercise> {
   /// Holds the currently selected live-tracked exercise on the `/pose` screen.
+  ///
+  /// Kept alive so selecting an exercise from the detail screen persists into
+  /// the `/pose` route when navigating.
   SelectedExerciseProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'selectedExerciseProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -44,9 +53,12 @@ final class SelectedExerciseProvider
   }
 }
 
-String _$selectedExerciseHash() => r'2421998c3a0352b592c2942e123c2a082034dae6';
+String _$selectedExerciseHash() => r'7bb859b119fd6c69e2586d379a451298f11e22c0';
 
 /// Holds the currently selected live-tracked exercise on the `/pose` screen.
+///
+/// Kept alive so selecting an exercise from the detail screen persists into
+/// the `/pose` route when navigating.
 
 abstract class _$SelectedExercise extends $Notifier<WorkoutExercise> {
   WorkoutExercise build();

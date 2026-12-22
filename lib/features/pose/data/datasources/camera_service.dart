@@ -28,6 +28,10 @@ abstract interface class CameraSession {
   /// Stops the active image stream, if running.
   Future<void> stopImageStream();
 
+  /// Locks the camera capture & preview orientation so it stays aligned with
+  /// the screen orientation even when system auto-rotate is disabled.
+  Future<void> lockOrientation(DeviceOrientation orientation);
+
   /// Releases camera hardware resources.
   Future<void> dispose();
 }
@@ -68,7 +72,8 @@ class DeviceCameraSession implements CameraSession {
     if (_isDisposing || !controller.value.isInitialized) {
       return DeviceOrientation.portraitUp;
     }
-    return controller.value.deviceOrientation;
+    return controller.value.lockedCaptureOrientation ??
+        controller.value.deviceOrientation;
   }
 
   @override
@@ -107,6 +112,16 @@ class DeviceCameraSession implements CameraSession {
       }
     } on CameraException {
       // Ignore stop errors if the camera is already tearing down.
+    }
+  }
+
+  @override
+  Future<void> lockOrientation(DeviceOrientation orientation) async {
+    if (_isDisposing || !controller.value.isInitialized) return;
+    try {
+      await controller.lockCaptureOrientation(orientation);
+    } on CameraException {
+      // Ignore transient errors if camera is switching or tearing down.
     }
   }
 

@@ -149,15 +149,27 @@ void main() {
       expect(PosePostureHelper.extractElbowAngle(pose), closeTo(135.0, 1e-6));
     });
 
-    test('filters out limbs below liveMinConfidence (0.65)', () {
+    test('recognizes angled 3/4 push-up and plank (~52 degrees) while blocking standing', () {
+      final angled = _pose({
+        PoseJoint.leftShoulder: _pt(PoseJoint.leftShoulder, 100, 150),
+        PoseJoint.leftHip: _pt(PoseJoint.leftHip, 178, 250),
+      });
+
+      final torsoAngle = PosePostureHelper.torsoAngleFromHorizontal(angled);
+      expect(torsoAngle, closeTo(52.0, 1.0));
+      expect(PosePostureHelper.isPushUpPosition(angled), isTrue);
+      expect(PosePostureHelper.isPlankPosition(angled), isTrue);
+    });
+
+    test('filters out limbs below liveMinConfidence (0.55)', () {
       final pose = _pose({
-        PoseJoint.leftHip: _pt(PoseJoint.leftHip, 0, 0, likelihood: 0.58),
-        PoseJoint.leftKnee: _pt(PoseJoint.leftKnee, 0, 100, likelihood: 0.58),
+        PoseJoint.leftHip: _pt(PoseJoint.leftHip, 0, 0, likelihood: 0.48),
+        PoseJoint.leftKnee: _pt(PoseJoint.leftKnee, 0, 100, likelihood: 0.48),
         PoseJoint.leftAnkle: _pt(
           PoseJoint.leftAnkle,
           100,
           100,
-          likelihood: 0.58,
+          likelihood: 0.48,
         ),
       });
 

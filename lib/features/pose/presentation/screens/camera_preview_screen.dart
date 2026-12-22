@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import '../../../workout/presentation/providers/squat_tracker_controller.dart';
 import '../../../workout/presentation/providers/voice_coaching_controller.dart';
 import '../../../workout/presentation/widgets/exercise_selector.dart';
 import '../../../workout/presentation/widgets/plank_hud_overlay.dart';
+import '../../../workout/presentation/widgets/pose_setup_tutorial.dart';
 import '../../../workout/presentation/widgets/push_up_hud_overlay.dart';
 import '../../../workout/presentation/widgets/squat_hud_overlay.dart';
 import '../providers/camera_preview_controller.dart';
@@ -35,17 +37,43 @@ class CameraPreviewScreen extends ConsumerStatefulWidget {
 class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     with WidgetsBindingObserver {
   DateTime _sessionStartedAt = DateTime.now();
+  bool _showSetupBanner = true;
+
+  DeviceOrientation _targetOrientation(WorkoutExercise exercise) {
+    return switch (exercise) {
+      WorkoutExercise.squat => DeviceOrientation.portraitUp,
+      WorkoutExercise.pushUp ||
+      WorkoutExercise.plank => DeviceOrientation.landscapeLeft,
+    };
+  }
+
+  void _applyOrientationFor(WorkoutExercise exercise) {
+    final target = _targetOrientation(exercise);
+    unawaited(SystemChrome.setPreferredOrientations([target]));
+
+    final cameraState = ref.read(cameraPreviewControllerProvider);
+    if (cameraState is CameraReady) {
+      unawaited(cameraState.session.lockOrientation(target));
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     _sessionStartedAt = DateTime.now();
     WidgetsBinding.instance.addObserver(this);
+    final selected = ref.read(selectedExerciseProvider);
+    unawaited(
+      SystemChrome.setPreferredOrientations([_targetOrientation(selected)]),
+    );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
+    );
     super.dispose();
   }
 
@@ -155,7 +183,12 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     ref.listen(cameraPreviewControllerProvider, (previous, next) {
       final poseController = ref.read(poseDetectionControllerProvider.notifier);
       if (next is CameraReady) {
-        unawaited(poseController.attachSession(next.session));
+        final target = _targetOrientation(ref.read(selectedExerciseProvider));
+        unawaited(
+          next.session
+              .lockOrientation(target)
+              .then((_) => poseController.attachSession(next.session)),
+        );
       } else if (previous is CameraReady) {
         unawaited(poseController.detachSession());
       }
@@ -164,6 +197,8 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     ref.listen(selectedExerciseProvider, (previous, next) {
       if (previous != null && previous != next) {
         _sessionStartedAt = DateTime.now();
+        setState(() => _showSetupBanner = true);
+        _applyOrientationFor(next);
         ref.read(voiceCoachingControllerProvider.notifier).onExerciseChanged();
       }
     });
@@ -266,45 +301,45 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
             pose: poseState.pose,
             fps: poseState.fps,
             targetFps: poseState.targetFps,
+            topBanner: _showSetupBanner
+                ? PoseSetupTutorialBanner(
+                    exercise: selectedExercise,
+                    onDismiss: () => setState(() => _showSetupBanner = false),
+                  )
+                : null,
             isMuted: isMuted,
             onToggleMute: voiceController.toggleMute,
             onFinish: () => unawaited(_handleFinishSession()),
-            bottomHud: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ExerciseSelector(
-                  selected: selectedExercise,
-                  onSelected: selectedExerciseController.select,
-                ),
-                const SizedBox(height: 10),
-                switch (selectedExercise) {
-                  WorkoutExercise.squat => SquatHudOverlay(
-                    snapshot: squatState,
-                    onReset: () {
-                      _sessionStartedAt = DateTime.now();
-                      squatController.reset();
-                      voiceController.onReset(WorkoutExercise.squat);
-                    },
-                  ),
-                  WorkoutExercise.pushUp => PushUpHudOverlay(
-                    snapshot: pushUpState,
-                    onReset: () {
-                      _sessionStartedAt = DateTime.now();
-                      pushUpController.reset();
-                      voiceController.onReset(WorkoutExercise.pushUp);
-                    },
-                  ),
-                  WorkoutExercise.plank => PlankHudOverlay(
-                    snapshot: plankState,
-                    onReset: () {
-                      _sessionStartedAt = DateTime.now();
-                      plankController.reset();
-                      voiceController.onReset(WorkoutExercise.plank);
-                    },
-                  ),
-                },
-              ],
+            exerciseSelector: ExerciseSelector(
+              selected: selectedExercise,
+              onSelected: selectedExerciseController.select,
             ),
+            bottomHud: switch (selectedExercise) {
+              WorkoutExercise.squat => SquatHudOverlay(
+                snapshot: squatState,
+                onReset: () {
+                  _sessionStartedAt = DateTime.now();
+                  squatController.reset();
+                  voiceController.onReset(WorkoutExercise.squat);
+                },
+              ),
+              WorkoutExercise.pushUp => PushUpHudOverlay(
+                snapshot: pushUpState,
+                onReset: () {
+                  _sessionStartedAt = DateTime.now();
+                  pushUpController.reset();
+                  voiceController.onReset(WorkoutExercise.pushUp);
+                },
+              ),
+              WorkoutExercise.plank => PlankHudOverlay(
+                snapshot: plankState,
+                onReset: () {
+                  _sessionStartedAt = DateTime.now();
+                  plankController.reset();
+                  voiceController.onReset(WorkoutExercise.plank);
+                },
+              ),
+            },
           ),
         CameraPreviewError(:final message) => CameraErrorView(
           icon: Icons.error_outline,

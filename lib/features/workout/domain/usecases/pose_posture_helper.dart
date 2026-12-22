@@ -13,15 +13,17 @@ import '../entities/plank_state.dart';
 /// - Low-confidence or occluded far-side limbs corrupting left/right averages
 abstract final class PosePostureHelper {
   /// Stricter confidence threshold for live rep counting (vs raw overlay).
-  static const double liveMinConfidence = 0.65;
+  static const double liveMinConfidence = 0.55;
 
   /// If one side's average confidence exceeds the other by more than this,
   /// only the cleaner side is used.
   static const double sideConfidenceGap = 0.15;
 
-  /// Maximum torso angle from horizontal for a valid push-up posture.
+  /// Maximum torso angle from horizontal for a valid push-up/plank posture.
   /// (`0°` = flat horizontal, `90°` = standing upright.)
-  static const double maxPushUpTorsoAngle = 45.0;
+  /// Set to `60°` so angled 3/4 or slightly elevated cameras still detect
+  /// floor exercises while blocking upright standing (`75°–90°`).
+  static const double maxPushUpTorsoAngle = 60.0;
 
   /// Minimum torso angle from horizontal for a valid squat posture.
   static const double minSquatTorsoAngle = 25.0;
@@ -33,7 +35,7 @@ abstract final class PosePostureHelper {
   /// left- vs right-facing orientation.
   static double? torsoAngleFromHorizontal(
     PoseDetectionResult pose, {
-    double minConfidence = 0.6,
+    double minConfidence = 0.5,
   }) {
     final left = _sideTorsoAngle(
       pose,
@@ -54,7 +56,7 @@ abstract final class PosePostureHelper {
   /// True when the user's torso is approximately horizontal (push-up posture).
   static bool isPushUpPosition(
     PoseDetectionResult pose, {
-    double minConfidence = 0.6,
+    double minConfidence = 0.5,
   }) {
     final torsoAngle = torsoAngleFromHorizontal(
       pose,
@@ -66,7 +68,7 @@ abstract final class PosePostureHelper {
   /// True when the user's torso is upright or moderately hinged (squat posture).
   static bool isSquatPosition(
     PoseDetectionResult pose, {
-    double minConfidence = 0.6,
+    double minConfidence = 0.5,
   }) {
     final torsoAngle = torsoAngleFromHorizontal(
       pose,
@@ -148,7 +150,7 @@ abstract final class PosePostureHelper {
   /// True when the user's torso is approximately horizontal (plank posture).
   static bool isPlankPosition(
     PoseDetectionResult pose, {
-    double minConfidence = 0.6,
+    double minConfidence = 0.5,
   }) {
     return isPushUpPosition(pose, minConfidence: minConfidence);
   }

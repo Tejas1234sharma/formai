@@ -5,6 +5,9 @@ import '../../core/widgets/placeholder_screen.dart';
 import '../../core/widgets/scaffold_with_nav_bar.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/pose/presentation/screens/camera_preview_screen.dart';
+import '../../features/workout/domain/entities/workout_exercise.dart';
+import '../../features/workout/presentation/screens/exercise_detail_screen.dart';
+import '../../features/workout/presentation/screens/workout_home_screen.dart';
 import 'app_routes.dart';
 
 part 'app_router.g.dart';
@@ -37,11 +40,21 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.workoutPath,
                 name: AppRoutes.workoutName,
-                builder: (context, state) => PlaceholderScreen(
-                  title: 'Workout',
-                  actionLabel: 'Open Camera Preview',
-                  onActionPressed: () => context.pushNamed(AppRoutes.poseName),
-                ),
+                builder: (context, state) => const WorkoutHomeScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.exerciseDetailPath,
+                    name: AppRoutes.exerciseDetailName,
+                    builder: (context, state) {
+                      final name = state.pathParameters['exercise'];
+                      final exercise = WorkoutExercise.values.firstWhere(
+                        (item) => item.name == name,
+                        orElse: () => WorkoutExercise.squat,
+                      );
+                      return ExerciseDetailScreen(exercise: exercise);
+                    },
+                  ),
+                ],
               ),
             ],
           ),

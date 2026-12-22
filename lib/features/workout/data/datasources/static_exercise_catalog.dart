@@ -62,7 +62,7 @@ const List<ExerciseInfo> kDefaultExerciseCatalog = [
       'Voice coach counts reps aloud and cues "Go lower" on shallow reps.',
     ],
     cameraTip:
-        'Place your phone on the floor to your side so your shoulder, elbow, wrist, and hip are in view.',
+        'FormAI rotates to horizontal view automatically. Place your phone on the floor to your side so your shoulder, elbow, wrist, and hip fit in frame.',
   ),
   ExerciseInfo(
     exercise: WorkoutExercise.plank,
@@ -90,6 +90,6 @@ const List<ExerciseInfo> kDefaultExerciseCatalog = [
       'Voice coach announces every 10 seconds and cues "Hips too high/low".',
     ],
     cameraTip:
-        'Set your phone side-on so your shoulder, hip, and ankle form a clear straight line on screen.',
+        'FormAI rotates to horizontal view automatically. Set your phone side-on so your shoulder, hip, and ankle form a clear straight line on screen.',
   ),
 ];

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:form_ai/features/pose/domain/entities/camera_lens.dart';
@@ -141,6 +142,10 @@ void main() {
 
     expect(find.byKey(const ValueKey('pushUp-rep-count')), findsOneWidget);
     expect(find.textContaining('Elbow'), findsOneWidget);
+    expect(
+      cameraService.sessions.last.lockedOrientations,
+      contains(DeviceOrientation.landscapeLeft),
+    );
 
     await tester.tap(find.text('Plank'));
     await tester.pumpAndSettle();
@@ -148,9 +153,25 @@ void main() {
     expect(find.byKey(const ValueKey('plank-timer')), findsOneWidget);
     expect(find.text('TIME'), findsOneWidget);
     expect(find.byTooltip('Reset timer'), findsOneWidget);
+    expect(
+      cameraService.sessions.last.lockedOrientations.last,
+      DeviceOrientation.landscapeLeft,
+    );
 
     expect(find.byTooltip('Mute voice'), findsOneWidget);
     expect(find.text('Finish'), findsOneWidget);
+    expect(find.text('Guide'), findsOneWidget);
+
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('Plank Camera Setup'), findsOneWidget);
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Hide setup tip'));
+    await tester.pumpAndSettle();
+    expect(find.text('Guide'), findsNothing);
+
     await tester.tap(find.byTooltip('Mute voice'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Unmute voice'), findsOneWidget);

@@ -119,6 +119,41 @@ void main() {
       expect(center.dy, closeTo(320, 0.001));
     });
 
+    test('maps horizontal landscape coordinates for back and mirrored front', () {
+      // In landscapeLeft, Android compensated rotation is 0° (no swap).
+      // Image: 640x480 (ratio 4/3). Viewport: 800x480 (wider).
+      // scale = max(800/640 = 1.25, 480/480 = 1.0) = 1.25.
+      // scaledHeight = 600, offsetY = (480 - 600)/2 = -60.
+      final back = PoseCoordinateTransformer.mapToViewport(
+        x: 320,
+        y: 240,
+        imageWidth: 640,
+        imageHeight: 480,
+        rotationDegrees: 0,
+        swapDimensionsForRotation: true,
+        isMirrored: false,
+        viewportWidth: 800,
+        viewportHeight: 480,
+      );
+      expect(back.dx, closeTo(400, 0.001));
+      expect(back.dy, closeTo(240, 0.001));
+
+      final front = PoseCoordinateTransformer.mapToViewport(
+        x: 160,
+        y: 240,
+        imageWidth: 640,
+        imageHeight: 480,
+        rotationDegrees: 0,
+        swapDimensionsForRotation: true,
+        isMirrored: true,
+        viewportWidth: 800,
+        viewportHeight: 480,
+      );
+      // Mirrored x = 640 - 160 = 480 -> 480 * 1.25 = 600.
+      expect(front.dx, closeTo(600, 0.001));
+      expect(front.dy, closeTo(240, 0.001));
+    });
+
     test('returns (0, 0) for zero-sized image or viewport', () {
       final result = PoseCoordinateTransformer.mapToViewport(
         x: 10,

@@ -19,6 +19,8 @@ class CameraPreviewView extends StatelessWidget {
     this.fps = 0,
     this.targetFps = 18,
     this.bottomHud,
+    this.exerciseSelector,
+    this.topBanner,
     this.isMuted = false,
     this.onToggleMute,
     this.onFinish,
@@ -35,6 +37,8 @@ class CameraPreviewView extends StatelessWidget {
   final double fps;
   final int targetFps;
   final Widget? bottomHud;
+  final Widget? exerciseSelector;
+  final Widget? topBanner;
   final bool isMuted;
   final VoidCallback? onToggleMute;
   final VoidCallback? onFinish;
@@ -77,100 +81,195 @@ class CameraPreviewView extends StatelessWidget {
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _OverlayCircleButton(
-                        icon: Icons.arrow_back,
-                        tooltip: 'Back',
-                        onPressed: onBack,
-                      ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 6,
-                          ),
-                          child: Text(
-                            '${activeLens.label} Camera',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                      _FpsBadge(fps: fps, targetFps: targetFps),
-                    ],
-                  ),
-                  const Spacer(),
-                  if (bottomHud != null) ...[
-                    bottomHud!,
-                    const SizedBox(height: 12),
-                  ],
-                  if (canSwitchCamera || onToggleMute != null || onFinish != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (canSwitchCamera)
-                            _OverlayCircleButton(
-                              icon: Icons.cameraswitch_outlined,
-                              tooltip: 'Switch camera',
-                              size: 52,
-                              iconSize: 24,
-                              onPressed: isSwitching ? null : onSwitchCamera,
-                              isLoading: isSwitching,
-                            ),
-                          if (onFinish != null) ...[
-                            if (canSwitchCamera) const SizedBox(width: 16),
-                            FilledButton.icon(
-                              onPressed: onFinish,
-                              style: FilledButton.styleFrom(
-                                backgroundColor: const Color(0xFF00E5C4),
-                                foregroundColor: Colors.black,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                  vertical: 14,
-                                ),
-                              ),
-                              icon: const Icon(Icons.check, size: 20),
-                              label: const Text(
-                                'Finish',
-                                style: TextStyle(fontWeight: FontWeight.w700),
-                              ),
-                            ),
-                          ],
-                          if (onToggleMute != null) ...[
-                            if (canSwitchCamera || onFinish != null)
-                              const SizedBox(width: 16),
-                            _OverlayCircleButton(
-                              icon: isMuted
-                                  ? Icons.volume_off_outlined
-                                  : Icons.volume_up_outlined,
-                              tooltip: isMuted ? 'Unmute voice' : 'Mute voice',
-                              size: 52,
-                              iconSize: 24,
-                              onPressed: onToggleMute,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                ],
+              padding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: isPortrait ? 16 : 8,
               ),
+              child: isPortrait
+                  ? _buildPortraitControls()
+                  : _buildLandscapeControls(),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPortraitControls() {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _OverlayCircleButton(
+              icon: Icons.arrow_back,
+              tooltip: 'Back',
+              onPressed: onBack,
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                child: Text(
+                  '${activeLens.label} Camera',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+            _FpsBadge(fps: fps, targetFps: targetFps),
+          ],
+        ),
+        if (topBanner != null) ...[
+          const SizedBox(height: 10),
+          topBanner!,
+        ],
+        const Spacer(),
+        if (exerciseSelector != null) ...[
+          exerciseSelector!,
+          const SizedBox(height: 10),
+        ],
+        if (bottomHud != null) ...[
+          bottomHud!,
+          const SizedBox(height: 12),
+        ],
+        if (canSwitchCamera || onToggleMute != null || onFinish != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _buildActionButtons(spacing: 16, buttonSize: 52),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildLandscapeControls() {
+    return Column(
+      children: [
+        Row(
+          children: [
+            _OverlayCircleButton(
+              icon: Icons.arrow_back,
+              tooltip: 'Back',
+              size: 42,
+              iconSize: 22,
+              onPressed: onBack,
+            ),
+            const SizedBox(width: 8),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                child: Text(
+                  '${activeLens.label} Camera',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (exerciseSelector != null)
+              Flexible(
+                child: Center(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: exerciseSelector!,
+                  ),
+                ),
+              )
+            else
+              const Spacer(),
+            const SizedBox(width: 8),
+            _FpsBadge(fps: fps, targetFps: targetFps),
+          ],
+        ),
+        if (topBanner != null) ...[
+          const SizedBox(height: 6),
+          topBanner!,
+        ],
+        const Spacer(),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (bottomHud != null)
+              Expanded(child: bottomHud!)
+            else
+              const Spacer(),
+            if (canSwitchCamera || onToggleMute != null || onFinish != null) ...[
+              const SizedBox(width: 12),
+              _buildActionButtons(spacing: 10, buttonSize: 46),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActionButtons({
+    required double spacing,
+    required double buttonSize,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (canSwitchCamera)
+          _OverlayCircleButton(
+            icon: Icons.cameraswitch_outlined,
+            tooltip: 'Switch camera',
+            size: buttonSize,
+            iconSize: buttonSize * 0.48,
+            onPressed: isSwitching ? null : onSwitchCamera,
+            isLoading: isSwitching,
+          ),
+        if (onFinish != null) ...[
+          if (canSwitchCamera) SizedBox(width: spacing),
+          FilledButton.icon(
+            onPressed: onFinish,
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF00E5C4),
+              foregroundColor: Colors.black,
+              padding: EdgeInsets.symmetric(
+                horizontal: buttonSize >= 50 ? 20 : 14,
+                vertical: buttonSize >= 50 ? 14 : 11,
+              ),
+            ),
+            icon: const Icon(Icons.check, size: 20),
+            label: const Text(
+              'Finish',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+        if (onToggleMute != null) ...[
+          if (canSwitchCamera || onFinish != null) SizedBox(width: spacing),
+          _OverlayCircleButton(
+            icon: isMuted
+                ? Icons.volume_off_outlined
+                : Icons.volume_up_outlined,
+            tooltip: isMuted ? 'Unmute voice' : 'Mute voice',
+            size: buttonSize,
+            iconSize: buttonSize * 0.48,
+            onPressed: onToggleMute,
+          ),
+        ],
+      ],
     );
   }
 }

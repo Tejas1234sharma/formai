@@ -66,6 +66,7 @@ class FakeCameraSession implements CameraSession {
 
   bool isDisposed = false;
   bool isStreaming = false;
+  final List<DeviceOrientation> lockedOrientations = [];
   void Function(CameraImage image)? onFrame;
 
   @override
@@ -81,6 +82,11 @@ class FakeCameraSession implements CameraSession {
   Future<void> stopImageStream() async {
     isStreaming = false;
     onFrame = null;
+  }
+
+  @override
+  Future<void> lockOrientation(DeviceOrientation orientation) async {
+    lockedOrientations.add(orientation);
   }
 
   void emitFrame(CameraImage image) {
