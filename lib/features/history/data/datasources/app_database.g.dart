@@ -111,6 +111,43 @@ class $WorkoutSessionsTable extends WorkoutSessions
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _caloriesBurnedMeta = const VerificationMeta(
+    'caloriesBurned',
+  );
+  @override
+  late final GeneratedColumn<double> caloriesBurned = GeneratedColumn<double>(
+    'calories_burned',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _caloriesEstimatedMeta = const VerificationMeta(
+    'caloriesEstimated',
+  );
+  @override
+  late final GeneratedColumn<bool> caloriesEstimated = GeneratedColumn<bool>(
+    'calories_estimated',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("calories_estimated" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -122,6 +159,9 @@ class $WorkoutSessionsTable extends WorkoutSessions
     sessionDurationSec,
     synced,
     updatedAt,
+    caloriesBurned,
+    caloriesEstimated,
+    clientId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -205,6 +245,30 @@ class $WorkoutSessionsTable extends WorkoutSessions
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('calories_burned')) {
+      context.handle(
+        _caloriesBurnedMeta,
+        caloriesBurned.isAcceptableOrUnknown(
+          data['calories_burned']!,
+          _caloriesBurnedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('calories_estimated')) {
+      context.handle(
+        _caloriesEstimatedMeta,
+        caloriesEstimated.isAcceptableOrUnknown(
+          data['calories_estimated']!,
+          _caloriesEstimatedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    }
     return context;
   }
 
@@ -250,6 +314,18 @@ class $WorkoutSessionsTable extends WorkoutSessions
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      caloriesBurned: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}calories_burned'],
+      ),
+      caloriesEstimated: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}calories_estimated'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      ),
     );
   }
 
@@ -271,6 +347,15 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
   final int sessionDurationSec;
   final bool synced;
   final DateTime updatedAt;
+
+  /// Estimated calories burned for this session (`null` for pre-v3 sessions).
+  final double? caloriesBurned;
+
+  /// Whether [caloriesBurned] was calculated using the default 70 kg weight.
+  final bool caloriesEstimated;
+
+  /// Stable cross-device identifier used for Supabase upsert deduplication.
+  final String? clientId;
   const WorkoutSession({
     required this.id,
     required this.exerciseType,
@@ -281,6 +366,9 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     required this.sessionDurationSec,
     required this.synced,
     required this.updatedAt,
+    this.caloriesBurned,
+    required this.caloriesEstimated,
+    this.clientId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -294,6 +382,13 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     map['session_duration_sec'] = Variable<int>(sessionDurationSec);
     map['synced'] = Variable<bool>(synced);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || caloriesBurned != null) {
+      map['calories_burned'] = Variable<double>(caloriesBurned);
+    }
+    map['calories_estimated'] = Variable<bool>(caloriesEstimated);
+    if (!nullToAbsent || clientId != null) {
+      map['client_id'] = Variable<String>(clientId);
+    }
     return map;
   }
 
@@ -308,6 +403,13 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       sessionDurationSec: Value(sessionDurationSec),
       synced: Value(synced),
       updatedAt: Value(updatedAt),
+      caloriesBurned: caloriesBurned == null && nullToAbsent
+          ? const Value.absent()
+          : Value(caloriesBurned),
+      caloriesEstimated: Value(caloriesEstimated),
+      clientId: clientId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientId),
     );
   }
 
@@ -326,6 +428,9 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       sessionDurationSec: serializer.fromJson<int>(json['sessionDurationSec']),
       synced: serializer.fromJson<bool>(json['synced']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      caloriesBurned: serializer.fromJson<double?>(json['caloriesBurned']),
+      caloriesEstimated: serializer.fromJson<bool>(json['caloriesEstimated']),
+      clientId: serializer.fromJson<String?>(json['clientId']),
     );
   }
   @override
@@ -341,6 +446,9 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
       'sessionDurationSec': serializer.toJson<int>(sessionDurationSec),
       'synced': serializer.toJson<bool>(synced),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'caloriesBurned': serializer.toJson<double?>(caloriesBurned),
+      'caloriesEstimated': serializer.toJson<bool>(caloriesEstimated),
+      'clientId': serializer.toJson<String?>(clientId),
     };
   }
 
@@ -354,6 +462,9 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     int? sessionDurationSec,
     bool? synced,
     DateTime? updatedAt,
+    Value<double?> caloriesBurned = const Value.absent(),
+    bool? caloriesEstimated,
+    Value<String?> clientId = const Value.absent(),
   }) => WorkoutSession(
     id: id ?? this.id,
     exerciseType: exerciseType ?? this.exerciseType,
@@ -364,6 +475,11 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     sessionDurationSec: sessionDurationSec ?? this.sessionDurationSec,
     synced: synced ?? this.synced,
     updatedAt: updatedAt ?? this.updatedAt,
+    caloriesBurned: caloriesBurned.present
+        ? caloriesBurned.value
+        : this.caloriesBurned,
+    caloriesEstimated: caloriesEstimated ?? this.caloriesEstimated,
+    clientId: clientId.present ? clientId.value : this.clientId,
   );
   WorkoutSession copyWithCompanion(WorkoutSessionsCompanion data) {
     return WorkoutSession(
@@ -382,6 +498,13 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
           : this.sessionDurationSec,
       synced: data.synced.present ? data.synced.value : this.synced,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      caloriesBurned: data.caloriesBurned.present
+          ? data.caloriesBurned.value
+          : this.caloriesBurned,
+      caloriesEstimated: data.caloriesEstimated.present
+          ? data.caloriesEstimated.value
+          : this.caloriesEstimated,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
     );
   }
 
@@ -396,7 +519,10 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
           ..write('plankDurationSec: $plankDurationSec, ')
           ..write('sessionDurationSec: $sessionDurationSec, ')
           ..write('synced: $synced, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('caloriesBurned: $caloriesBurned, ')
+          ..write('caloriesEstimated: $caloriesEstimated, ')
+          ..write('clientId: $clientId')
           ..write(')'))
         .toString();
   }
@@ -412,6 +538,9 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
     sessionDurationSec,
     synced,
     updatedAt,
+    caloriesBurned,
+    caloriesEstimated,
+    clientId,
   );
   @override
   bool operator ==(Object other) =>
@@ -425,7 +554,10 @@ class WorkoutSession extends DataClass implements Insertable<WorkoutSession> {
           other.plankDurationSec == this.plankDurationSec &&
           other.sessionDurationSec == this.sessionDurationSec &&
           other.synced == this.synced &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.caloriesBurned == this.caloriesBurned &&
+          other.caloriesEstimated == this.caloriesEstimated &&
+          other.clientId == this.clientId);
 }
 
 class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
@@ -438,6 +570,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
   final Value<int> sessionDurationSec;
   final Value<bool> synced;
   final Value<DateTime> updatedAt;
+  final Value<double?> caloriesBurned;
+  final Value<bool> caloriesEstimated;
+  final Value<String?> clientId;
   const WorkoutSessionsCompanion({
     this.id = const Value.absent(),
     this.exerciseType = const Value.absent(),
@@ -448,6 +583,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     this.sessionDurationSec = const Value.absent(),
     this.synced = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.caloriesBurned = const Value.absent(),
+    this.caloriesEstimated = const Value.absent(),
+    this.clientId = const Value.absent(),
   });
   WorkoutSessionsCompanion.insert({
     this.id = const Value.absent(),
@@ -459,6 +597,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     required int sessionDurationSec,
     this.synced = const Value.absent(),
     required DateTime updatedAt,
+    this.caloriesBurned = const Value.absent(),
+    this.caloriesEstimated = const Value.absent(),
+    this.clientId = const Value.absent(),
   }) : exerciseType = Value(exerciseType),
        startedAt = Value(startedAt),
        endedAt = Value(endedAt),
@@ -474,6 +615,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     Expression<int>? sessionDurationSec,
     Expression<bool>? synced,
     Expression<DateTime>? updatedAt,
+    Expression<double>? caloriesBurned,
+    Expression<bool>? caloriesEstimated,
+    Expression<String>? clientId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -486,6 +630,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
         'session_duration_sec': sessionDurationSec,
       if (synced != null) 'synced': synced,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (caloriesBurned != null) 'calories_burned': caloriesBurned,
+      if (caloriesEstimated != null) 'calories_estimated': caloriesEstimated,
+      if (clientId != null) 'client_id': clientId,
     });
   }
 
@@ -499,6 +646,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     Value<int>? sessionDurationSec,
     Value<bool>? synced,
     Value<DateTime>? updatedAt,
+    Value<double?>? caloriesBurned,
+    Value<bool>? caloriesEstimated,
+    Value<String?>? clientId,
   }) {
     return WorkoutSessionsCompanion(
       id: id ?? this.id,
@@ -510,6 +660,9 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
       sessionDurationSec: sessionDurationSec ?? this.sessionDurationSec,
       synced: synced ?? this.synced,
       updatedAt: updatedAt ?? this.updatedAt,
+      caloriesBurned: caloriesBurned ?? this.caloriesBurned,
+      caloriesEstimated: caloriesEstimated ?? this.caloriesEstimated,
+      clientId: clientId ?? this.clientId,
     );
   }
 
@@ -543,6 +696,15 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (caloriesBurned.present) {
+      map['calories_burned'] = Variable<double>(caloriesBurned.value);
+    }
+    if (caloriesEstimated.present) {
+      map['calories_estimated'] = Variable<bool>(caloriesEstimated.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
     return map;
   }
 
@@ -557,7 +719,10 @@ class WorkoutSessionsCompanion extends UpdateCompanion<WorkoutSession> {
           ..write('plankDurationSec: $plankDurationSec, ')
           ..write('sessionDurationSec: $sessionDurationSec, ')
           ..write('synced: $synced, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('caloriesBurned: $caloriesBurned, ')
+          ..write('caloriesEstimated: $caloriesEstimated, ')
+          ..write('clientId: $clientId')
           ..write(')'))
         .toString();
   }
@@ -1006,6 +1171,509 @@ class ScheduledWorkoutsCompanion extends UpdateCompanion<ScheduledWorkout> {
   }
 }
 
+class $UserProfilesTable extends UserProfiles
+    with TableInfo<$UserProfilesTable, UserProfile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ageMeta = const VerificationMeta('age');
+  @override
+  late final GeneratedColumn<int> age = GeneratedColumn<int>(
+    'age',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _heightCmMeta = const VerificationMeta(
+    'heightCm',
+  );
+  @override
+  late final GeneratedColumn<double> heightCm = GeneratedColumn<double>(
+    'height_cm',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _weightKgMeta = const VerificationMeta(
+    'weightKg',
+  );
+  @override
+  late final GeneratedColumn<double> weightKg = GeneratedColumn<double>(
+    'weight_kg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fitnessGoalMeta = const VerificationMeta(
+    'fitnessGoal',
+  );
+  @override
+  late final GeneratedColumn<String> fitnessGoal = GeneratedColumn<String>(
+    'fitness_goal',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncedMeta = const VerificationMeta('synced');
+  @override
+  late final GeneratedColumn<bool> synced = GeneratedColumn<bool>(
+    'synced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("synced" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    age,
+    heightCm,
+    weightKg,
+    fitnessGoal,
+    synced,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserProfile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('age')) {
+      context.handle(
+        _ageMeta,
+        age.isAcceptableOrUnknown(data['age']!, _ageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ageMeta);
+    }
+    if (data.containsKey('height_cm')) {
+      context.handle(
+        _heightCmMeta,
+        heightCm.isAcceptableOrUnknown(data['height_cm']!, _heightCmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_heightCmMeta);
+    }
+    if (data.containsKey('weight_kg')) {
+      context.handle(
+        _weightKgMeta,
+        weightKg.isAcceptableOrUnknown(data['weight_kg']!, _weightKgMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weightKgMeta);
+    }
+    if (data.containsKey('fitness_goal')) {
+      context.handle(
+        _fitnessGoalMeta,
+        fitnessGoal.isAcceptableOrUnknown(
+          data['fitness_goal']!,
+          _fitnessGoalMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fitnessGoalMeta);
+    }
+    if (data.containsKey('synced')) {
+      context.handle(
+        _syncedMeta,
+        synced.isAcceptableOrUnknown(data['synced']!, _syncedMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  UserProfile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserProfile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      age: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}age'],
+      )!,
+      heightCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}height_cm'],
+      )!,
+      weightKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}weight_kg'],
+      )!,
+      fitnessGoal: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fitness_goal'],
+      )!,
+      synced: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}synced'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $UserProfilesTable createAlias(String alias) {
+    return $UserProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class UserProfile extends DataClass implements Insertable<UserProfile> {
+  final int id;
+  final String name;
+  final int age;
+  final double heightCm;
+  final double weightKg;
+
+  /// Stores `FitnessGoal.name` (`loseFat`, `buildMuscle`, `stayFit`).
+  final String fitnessGoal;
+
+  /// Whether the latest local edit has been pushed to Supabase.
+  final bool synced;
+  final DateTime updatedAt;
+  const UserProfile({
+    required this.id,
+    required this.name,
+    required this.age,
+    required this.heightCm,
+    required this.weightKg,
+    required this.fitnessGoal,
+    required this.synced,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['age'] = Variable<int>(age);
+    map['height_cm'] = Variable<double>(heightCm);
+    map['weight_kg'] = Variable<double>(weightKg);
+    map['fitness_goal'] = Variable<String>(fitnessGoal);
+    map['synced'] = Variable<bool>(synced);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  UserProfilesCompanion toCompanion(bool nullToAbsent) {
+    return UserProfilesCompanion(
+      id: Value(id),
+      name: Value(name),
+      age: Value(age),
+      heightCm: Value(heightCm),
+      weightKg: Value(weightKg),
+      fitnessGoal: Value(fitnessGoal),
+      synced: Value(synced),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory UserProfile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserProfile(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      age: serializer.fromJson<int>(json['age']),
+      heightCm: serializer.fromJson<double>(json['heightCm']),
+      weightKg: serializer.fromJson<double>(json['weightKg']),
+      fitnessGoal: serializer.fromJson<String>(json['fitnessGoal']),
+      synced: serializer.fromJson<bool>(json['synced']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'age': serializer.toJson<int>(age),
+      'heightCm': serializer.toJson<double>(heightCm),
+      'weightKg': serializer.toJson<double>(weightKg),
+      'fitnessGoal': serializer.toJson<String>(fitnessGoal),
+      'synced': serializer.toJson<bool>(synced),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  UserProfile copyWith({
+    int? id,
+    String? name,
+    int? age,
+    double? heightCm,
+    double? weightKg,
+    String? fitnessGoal,
+    bool? synced,
+    DateTime? updatedAt,
+  }) => UserProfile(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    age: age ?? this.age,
+    heightCm: heightCm ?? this.heightCm,
+    weightKg: weightKg ?? this.weightKg,
+    fitnessGoal: fitnessGoal ?? this.fitnessGoal,
+    synced: synced ?? this.synced,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  UserProfile copyWithCompanion(UserProfilesCompanion data) {
+    return UserProfile(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      age: data.age.present ? data.age.value : this.age,
+      heightCm: data.heightCm.present ? data.heightCm.value : this.heightCm,
+      weightKg: data.weightKg.present ? data.weightKg.value : this.weightKg,
+      fitnessGoal: data.fitnessGoal.present
+          ? data.fitnessGoal.value
+          : this.fitnessGoal,
+      synced: data.synced.present ? data.synced.value : this.synced,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserProfile(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('age: $age, ')
+          ..write('heightCm: $heightCm, ')
+          ..write('weightKg: $weightKg, ')
+          ..write('fitnessGoal: $fitnessGoal, ')
+          ..write('synced: $synced, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    age,
+    heightCm,
+    weightKg,
+    fitnessGoal,
+    synced,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserProfile &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.age == this.age &&
+          other.heightCm == this.heightCm &&
+          other.weightKg == this.weightKg &&
+          other.fitnessGoal == this.fitnessGoal &&
+          other.synced == this.synced &&
+          other.updatedAt == this.updatedAt);
+}
+
+class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<int> age;
+  final Value<double> heightCm;
+  final Value<double> weightKg;
+  final Value<String> fitnessGoal;
+  final Value<bool> synced;
+  final Value<DateTime> updatedAt;
+  const UserProfilesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.age = const Value.absent(),
+    this.heightCm = const Value.absent(),
+    this.weightKg = const Value.absent(),
+    this.fitnessGoal = const Value.absent(),
+    this.synced = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  UserProfilesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required int age,
+    required double heightCm,
+    required double weightKg,
+    required String fitnessGoal,
+    this.synced = const Value.absent(),
+    required DateTime updatedAt,
+  }) : name = Value(name),
+       age = Value(age),
+       heightCm = Value(heightCm),
+       weightKg = Value(weightKg),
+       fitnessGoal = Value(fitnessGoal),
+       updatedAt = Value(updatedAt);
+  static Insertable<UserProfile> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<int>? age,
+    Expression<double>? heightCm,
+    Expression<double>? weightKg,
+    Expression<String>? fitnessGoal,
+    Expression<bool>? synced,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (age != null) 'age': age,
+      if (heightCm != null) 'height_cm': heightCm,
+      if (weightKg != null) 'weight_kg': weightKg,
+      if (fitnessGoal != null) 'fitness_goal': fitnessGoal,
+      if (synced != null) 'synced': synced,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  UserProfilesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<int>? age,
+    Value<double>? heightCm,
+    Value<double>? weightKg,
+    Value<String>? fitnessGoal,
+    Value<bool>? synced,
+    Value<DateTime>? updatedAt,
+  }) {
+    return UserProfilesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      age: age ?? this.age,
+      heightCm: heightCm ?? this.heightCm,
+      weightKg: weightKg ?? this.weightKg,
+      fitnessGoal: fitnessGoal ?? this.fitnessGoal,
+      synced: synced ?? this.synced,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (age.present) {
+      map['age'] = Variable<int>(age.value);
+    }
+    if (heightCm.present) {
+      map['height_cm'] = Variable<double>(heightCm.value);
+    }
+    if (weightKg.present) {
+      map['weight_kg'] = Variable<double>(weightKg.value);
+    }
+    if (fitnessGoal.present) {
+      map['fitness_goal'] = Variable<String>(fitnessGoal.value);
+    }
+    if (synced.present) {
+      map['synced'] = Variable<bool>(synced.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('age: $age, ')
+          ..write('heightCm: $heightCm, ')
+          ..write('weightKg: $weightKg, ')
+          ..write('fitnessGoal: $fitnessGoal, ')
+          ..write('synced: $synced, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1014,6 +1682,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $ScheduledWorkoutsTable scheduledWorkouts =
       $ScheduledWorkoutsTable(this);
+  late final $UserProfilesTable userProfiles = $UserProfilesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1021,6 +1690,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     workoutSessions,
     scheduledWorkouts,
+    userProfiles,
   ];
 }
 
@@ -1035,6 +1705,9 @@ typedef $$WorkoutSessionsTableCreateCompanionBuilder =
       required int sessionDurationSec,
       Value<bool> synced,
       required DateTime updatedAt,
+      Value<double?> caloriesBurned,
+      Value<bool> caloriesEstimated,
+      Value<String?> clientId,
     });
 typedef $$WorkoutSessionsTableUpdateCompanionBuilder =
     WorkoutSessionsCompanion Function({
@@ -1047,6 +1720,9 @@ typedef $$WorkoutSessionsTableUpdateCompanionBuilder =
       Value<int> sessionDurationSec,
       Value<bool> synced,
       Value<DateTime> updatedAt,
+      Value<double?> caloriesBurned,
+      Value<bool> caloriesEstimated,
+      Value<String?> clientId,
     });
 
 class $$WorkoutSessionsTableFilterComposer
@@ -1100,6 +1776,21 @@ class $$WorkoutSessionsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get caloriesBurned => $composableBuilder(
+    column: $table.caloriesBurned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get caloriesEstimated => $composableBuilder(
+    column: $table.caloriesEstimated,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1157,6 +1848,21 @@ class $$WorkoutSessionsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get caloriesBurned => $composableBuilder(
+    column: $table.caloriesBurned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get caloriesEstimated => $composableBuilder(
+    column: $table.caloriesEstimated,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$WorkoutSessionsTableAnnotationComposer
@@ -1200,6 +1906,19 @@ class $$WorkoutSessionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<double> get caloriesBurned => $composableBuilder(
+    column: $table.caloriesBurned,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get caloriesEstimated => $composableBuilder(
+    column: $table.caloriesEstimated,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
 }
 
 class $$WorkoutSessionsTableTableManager
@@ -1248,6 +1967,9 @@ class $$WorkoutSessionsTableTableManager
                 Value<int> sessionDurationSec = const Value.absent(),
                 Value<bool> synced = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<double?> caloriesBurned = const Value.absent(),
+                Value<bool> caloriesEstimated = const Value.absent(),
+                Value<String?> clientId = const Value.absent(),
               }) => WorkoutSessionsCompanion(
                 id: id,
                 exerciseType: exerciseType,
@@ -1258,6 +1980,9 @@ class $$WorkoutSessionsTableTableManager
                 sessionDurationSec: sessionDurationSec,
                 synced: synced,
                 updatedAt: updatedAt,
+                caloriesBurned: caloriesBurned,
+                caloriesEstimated: caloriesEstimated,
+                clientId: clientId,
               ),
           createCompanionCallback:
               ({
@@ -1270,6 +1995,9 @@ class $$WorkoutSessionsTableTableManager
                 required int sessionDurationSec,
                 Value<bool> synced = const Value.absent(),
                 required DateTime updatedAt,
+                Value<double?> caloriesBurned = const Value.absent(),
+                Value<bool> caloriesEstimated = const Value.absent(),
+                Value<String?> clientId = const Value.absent(),
               }) => WorkoutSessionsCompanion.insert(
                 id: id,
                 exerciseType: exerciseType,
@@ -1280,6 +2008,9 @@ class $$WorkoutSessionsTableTableManager
                 sessionDurationSec: sessionDurationSec,
                 synced: synced,
                 updatedAt: updatedAt,
+                caloriesBurned: caloriesBurned,
+                caloriesEstimated: caloriesEstimated,
+                clientId: clientId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -1558,6 +2289,268 @@ typedef $$ScheduledWorkoutsTableProcessedTableManager =
       ScheduledWorkout,
       PrefetchHooks Function()
     >;
+typedef $$UserProfilesTableCreateCompanionBuilder =
+    UserProfilesCompanion Function({
+      Value<int> id,
+      required String name,
+      required int age,
+      required double heightCm,
+      required double weightKg,
+      required String fitnessGoal,
+      Value<bool> synced,
+      required DateTime updatedAt,
+    });
+typedef $$UserProfilesTableUpdateCompanionBuilder =
+    UserProfilesCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<int> age,
+      Value<double> heightCm,
+      Value<double> weightKg,
+      Value<String> fitnessGoal,
+      Value<bool> synced,
+      Value<DateTime> updatedAt,
+    });
+
+class $$UserProfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $UserProfilesTable> {
+  $$UserProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get age => $composableBuilder(
+    column: $table.age,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get heightCm => $composableBuilder(
+    column: $table.heightCm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get weightKg => $composableBuilder(
+    column: $table.weightKg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fitnessGoal => $composableBuilder(
+    column: $table.fitnessGoal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get synced => $composableBuilder(
+    column: $table.synced,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserProfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserProfilesTable> {
+  $$UserProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get age => $composableBuilder(
+    column: $table.age,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get heightCm => $composableBuilder(
+    column: $table.heightCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get weightKg => $composableBuilder(
+    column: $table.weightKg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fitnessGoal => $composableBuilder(
+    column: $table.fitnessGoal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get synced => $composableBuilder(
+    column: $table.synced,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserProfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserProfilesTable> {
+  $$UserProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get age =>
+      $composableBuilder(column: $table.age, builder: (column) => column);
+
+  GeneratedColumn<double> get heightCm =>
+      $composableBuilder(column: $table.heightCm, builder: (column) => column);
+
+  GeneratedColumn<double> get weightKg =>
+      $composableBuilder(column: $table.weightKg, builder: (column) => column);
+
+  GeneratedColumn<String> get fitnessGoal => $composableBuilder(
+    column: $table.fitnessGoal,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get synced =>
+      $composableBuilder(column: $table.synced, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$UserProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserProfilesTable,
+          UserProfile,
+          $$UserProfilesTableFilterComposer,
+          $$UserProfilesTableOrderingComposer,
+          $$UserProfilesTableAnnotationComposer,
+          $$UserProfilesTableCreateCompanionBuilder,
+          $$UserProfilesTableUpdateCompanionBuilder,
+          (
+            UserProfile,
+            BaseReferences<_$AppDatabase, $UserProfilesTable, UserProfile>,
+          ),
+          UserProfile,
+          PrefetchHooks Function()
+        > {
+  $$UserProfilesTableTableManager(_$AppDatabase db, $UserProfilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> age = const Value.absent(),
+                Value<double> heightCm = const Value.absent(),
+                Value<double> weightKg = const Value.absent(),
+                Value<String> fitnessGoal = const Value.absent(),
+                Value<bool> synced = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => UserProfilesCompanion(
+                id: id,
+                name: name,
+                age: age,
+                heightCm: heightCm,
+                weightKg: weightKg,
+                fitnessGoal: fitnessGoal,
+                synced: synced,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required int age,
+                required double heightCm,
+                required double weightKg,
+                required String fitnessGoal,
+                Value<bool> synced = const Value.absent(),
+                required DateTime updatedAt,
+              }) => UserProfilesCompanion.insert(
+                id: id,
+                name: name,
+                age: age,
+                heightCm: heightCm,
+                weightKg: weightKg,
+                fitnessGoal: fitnessGoal,
+                synced: synced,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserProfilesTable, UserProfile>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $UserProfilesTable,
+                    UserProfile
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserProfilesTable,
+      UserProfile,
+      $$UserProfilesTableFilterComposer,
+      $$UserProfilesTableOrderingComposer,
+      $$UserProfilesTableAnnotationComposer,
+      $$UserProfilesTableCreateCompanionBuilder,
+      $$UserProfilesTableUpdateCompanionBuilder,
+      (
+        UserProfile,
+        BaseReferences<_$AppDatabase, $UserProfilesTable, UserProfile>,
+      ),
+      UserProfile,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1566,4 +2559,6 @@ class $AppDatabaseManager {
       $$WorkoutSessionsTableTableManager(_db, _db.workoutSessions);
   $$ScheduledWorkoutsTableTableManager get scheduledWorkouts =>
       $$ScheduledWorkoutsTableTableManager(_db, _db.scheduledWorkouts);
+  $$UserProfilesTableTableManager get userProfiles =>
+      $$UserProfilesTableTableManager(_db, _db.userProfiles);
 }

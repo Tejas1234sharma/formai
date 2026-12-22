@@ -1,10 +1,11 @@
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../core/widgets/placeholder_screen.dart';
 import '../../core/widgets/scaffold_with_nav_bar.dart';
+import '../../features/auth/presentation/screens/auth_screen.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/pose/presentation/screens/camera_preview_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/schedule/presentation/screens/schedule_screen.dart';
 import '../../features/workout/domain/entities/workout_exercise.dart';
 import '../../features/workout/presentation/screens/exercise_detail_screen.dart';
@@ -24,7 +25,7 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: AppRoutes.loginPath,
         name: AppRoutes.loginName,
-        builder: (context, state) => const PlaceholderScreen(title: 'Auth'),
+        builder: (context, state) => const AuthScreen(),
       ),
       GoRoute(
         path: AppRoutes.posePath,
@@ -78,8 +79,7 @@ GoRouter appRouter(Ref ref) {
               GoRoute(
                 path: AppRoutes.profilePath,
                 name: AppRoutes.profileName,
-                builder: (context, state) =>
-                    const PlaceholderScreen(title: 'Profile'),
+                builder: (context, state) => const ProfileScreen(),
               ),
             ],
           ),

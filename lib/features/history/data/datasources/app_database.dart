@@ -22,6 +22,16 @@ class WorkoutSessions extends Table {
 
   BoolColumn get synced => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime()();
+
+  /// Estimated calories burned for this session (`null` for pre-v3 sessions).
+  RealColumn get caloriesBurned => real().nullable()();
+
+  /// Whether [caloriesBurned] was calculated using the default 70 kg weight.
+  BoolColumn get caloriesEstimated =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Stable cross-device identifier used for Supabase upsert deduplication.
+  TextColumn get clientId => text().nullable()();
 }
 
 /// Local SQLite table storing the weekly workout schedule (`weekday` 1..7).
@@ -50,14 +60,38 @@ class ScheduledWorkouts extends Table {
   Set<Column<Object>> get primaryKey => {weekday};
 }
 
+/// Local SQLite table storing the single offline user profile (`id` = 1).
+///
+/// Added in schema version 3 alongside nullable calorie columns on
+/// [WorkoutSessions].
+class UserProfiles extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+
+  TextColumn get name => text()();
+  IntColumn get age => integer()();
+  RealColumn get heightCm => real()();
+  RealColumn get weightKg => real()();
+
+  /// Stores `FitnessGoal.name` (`loseFat`, `buildMuscle`, `stayFit`).
+  TextColumn get fitnessGoal => text()();
+
+  /// Whether the latest local edit has been pushed to Supabase.
+  BoolColumn get synced => boolean().withDefault(const Constant(false))();
+
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Application Drift database.
-@DriftDatabase(tables: [WorkoutSessions, ScheduledWorkouts])
+@DriftDatabase(tables: [WorkoutSessions, ScheduledWorkouts, UserProfiles])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,6 +100,21 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         // Add only the new table so existing WorkoutSessions rows stay intact.
         await m.createTable(scheduledWorkouts);
+      }
+      if (from < 3) {
+        // Add nullable calorie columns so old sessions show "-" safely.
+        await m.addColumn(workoutSessions, workoutSessions.caloriesBurned);
+        await m.addColumn(workoutSessions, workoutSessions.caloriesEstimated);
+        await m.createTable(userProfiles);
+      }
+      if (from < 4) {
+        // Add sync metadata without touching existing history/profile rows.
+        // Note: when `from < 3`, createTable(userProfiles) above already
+        // created the table with `synced`, so only add it when upgrading v3->v4.
+        await m.addColumn(workoutSessions, workoutSessions.clientId);
+        if (from >= 3) {
+          await m.addColumn(userProfiles, userProfiles.synced);
+        }
       }
     },
   );

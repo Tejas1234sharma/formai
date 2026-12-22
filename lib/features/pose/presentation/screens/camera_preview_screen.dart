@@ -6,8 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../history/domain/entities/workout_session_record.dart';
 import '../../../history/presentation/providers/history_providers.dart';
+import '../../../profile/domain/usecases/calorie_calculator.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../workout/domain/entities/push_up_form_check.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
 import '../../../workout/presentation/providers/plank_tracker_controller.dart';
@@ -120,18 +123,35 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
       return;
     }
 
-    await ref
-        .read(workoutHistoryRepositoryProvider)
-        .saveSession(
-          NewWorkoutSession(
-            exercise: selected,
-            startedAt: _sessionStartedAt,
-            endedAt: endedAt,
-            reps: reps,
-            plankDuration: plankDuration,
-            sessionDuration: sessionDuration,
-          ),
-        );
+    final profileRepo = ref.read(profileRepositoryProvider);
+    final historyRepo = ref.read(workoutHistoryRepositoryProvider);
+    final profile = await profileRepo.getProfile();
+    final calorieEstimate = CalorieCalculator.calculate(
+      exercise: selected,
+      weightKg: profile?.weightKg,
+      sessionDuration: sessionDuration,
+      plankDuration: plankDuration,
+      reps: reps,
+    );
+    final caloriesText = CalorieCalculator.format(
+      calorieEstimate.calories,
+      estimated: calorieEstimate.usedDefaultWeight,
+    );
+
+    await historyRepo.saveSession(
+      NewWorkoutSession(
+        exercise: selected,
+        startedAt: _sessionStartedAt,
+        endedAt: endedAt,
+        reps: reps,
+        plankDuration: plankDuration,
+        sessionDuration: sessionDuration,
+        caloriesBurned: calorieEstimate.calories,
+        caloriesEstimated: calorieEstimate.usedDefaultWeight,
+      ),
+    );
+    // Fire-and-forget cloud sync after finishing a workout.
+    unawaited(ref.read(syncControllerProvider.notifier).syncNow());
 
     switch (selected) {
       case WorkoutExercise.squat:
@@ -145,9 +165,39 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     _sessionStartedAt = DateTime.now();
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Saved ${selected.label} ($summaryText) to History.'),
+    final totalSessionSec = sessionDuration.inSeconds;
+    final durText =
+        '${(totalSessionSec ~/ 60).toString().padLeft(2, '0')}:${(totalSessionSec % 60).toString().padLeft(2, '0')}';
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Session saved'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Exercise: ${selected.label}'),
+            const SizedBox(height: 6),
+            Text('Result: $summaryText'),
+            const SizedBox(height: 6),
+            Text('Duration: $durText'),
+            const SizedBox(height: 6),
+            Text('Calories: $caloriesText'),
+            if (calorieEstimate.usedDefaultWeight) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Estimated using default 70 kg weight. Set your weight in Profile for better accuracy.',
+                style: Theme.of(dialogContext).textTheme.bodySmall,
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Done'),
+          ),
+        ],
       ),
     );
   }

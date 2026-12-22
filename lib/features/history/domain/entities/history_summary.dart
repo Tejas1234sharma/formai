@@ -26,11 +26,19 @@ class HistorySummary {
     required this.totalPlankSeconds,
     required this.weeklyCounts,
     required this.groupedByDay,
+    this.weeklyCalories,
+    this.hasEstimatedWeeklyCalories = false,
   });
 
   final int totalWorkouts;
   final int totalReps;
   final int totalPlankSeconds;
+
+  /// Sum of recorded calories over the last 7 days, or `null` if none recorded.
+  final double? weeklyCalories;
+
+  /// Whether any session contributing to [weeklyCalories] used default weight.
+  final bool hasEstimatedWeeklyCalories;
 
   /// Exactly 7 entries ordered oldest -> newest ending at today.
   final List<DailyWorkoutCount> weeklyCounts;
@@ -45,9 +53,13 @@ class HistorySummary {
   }) {
     final now = referenceDate ?? DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final weekStart = DateTime(today.year, today.month, today.day - 6);
 
     var totalReps = 0;
     var totalPlankSeconds = 0;
+    var weeklyCaloriesSum = 0.0;
+    var hasWeeklyCalories = false;
+    var hasEstimatedWeeklyCalories = false;
     final countsByDay = <DateTime, int>{};
     final groupsMap = <DateTime, List<WorkoutSessionRecord>>{};
 
@@ -59,6 +71,16 @@ class HistorySummary {
       final dayKey = DateTime(localEnded.year, localEnded.month, localEnded.day);
       countsByDay[dayKey] = (countsByDay[dayKey] ?? 0) + 1;
       groupsMap.putIfAbsent(dayKey, () => []).add(session);
+
+      final inLastSevenDays = !dayKey.isBefore(weekStart) && !dayKey.isAfter(today);
+      final kcal = session.caloriesBurned;
+      if (inLastSevenDays && kcal != null) {
+        weeklyCaloriesSum += kcal;
+        hasWeeklyCalories = true;
+        if (session.caloriesEstimated) {
+          hasEstimatedWeeklyCalories = true;
+        }
+      }
     }
 
     final weeklyCounts = <DailyWorkoutCount>[];
@@ -85,6 +107,8 @@ class HistorySummary {
       totalWorkouts: sessions.length,
       totalReps: totalReps,
       totalPlankSeconds: totalPlankSeconds,
+      weeklyCalories: hasWeeklyCalories ? weeklyCaloriesSum : null,
+      hasEstimatedWeeklyCalories: hasEstimatedWeeklyCalories,
       weeklyCounts: List.unmodifiable(weeklyCounts),
       groupedByDay: List.unmodifiable(groupedByDay),
     );

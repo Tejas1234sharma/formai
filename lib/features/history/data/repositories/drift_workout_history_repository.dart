@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 
 import '../../../workout/domain/entities/workout_exercise.dart';
@@ -14,6 +16,14 @@ class DriftWorkoutHistoryRepository implements WorkoutHistoryRepository {
 
   final AppDatabase _database;
 
+  static final Random _random = Random();
+
+  static String generateClientId() {
+    final ts = DateTime.now().toUtc().microsecondsSinceEpoch.toRadixString(36);
+    final salt = _random.nextInt(1 << 30).toRadixString(36);
+    return '$ts-$salt';
+  }
+
   @override
   Future<int> saveSession(NewWorkoutSession session) {
     final now = DateTime.now();
@@ -27,6 +37,9 @@ class DriftWorkoutHistoryRepository implements WorkoutHistoryRepository {
             reps: Value(session.reps),
             plankDurationSec: Value(session.plankDuration.inSeconds),
             sessionDurationSec: session.sessionDuration.inSeconds,
+            caloriesBurned: Value(session.caloriesBurned),
+            caloriesEstimated: Value(session.caloriesEstimated),
+            clientId: Value(generateClientId()),
             synced: const Value(false),
             updatedAt: now,
           ),
@@ -77,6 +90,8 @@ class DriftWorkoutHistoryRepository implements WorkoutHistoryRepository {
       reps: row.reps,
       plankDuration: Duration(seconds: row.plankDurationSec),
       sessionDuration: Duration(seconds: row.sessionDurationSec),
+      caloriesBurned: row.caloriesBurned,
+      caloriesEstimated: row.caloriesEstimated,
       synced: row.synced,
       updatedAt: row.updatedAt,
     );

@@ -29,6 +29,8 @@ class FakeWorkoutHistoryRepository implements WorkoutHistoryRepository {
       reps: session.reps,
       plankDuration: session.plankDuration,
       sessionDuration: session.sessionDuration,
+      caloriesBurned: session.caloriesBurned,
+      caloriesEstimated: session.caloriesEstimated,
       synced: false,
       updatedAt: session.endedAt,
     );
@@ -94,6 +96,8 @@ void main() {
           reps: 15,
           plankDuration: Duration.zero,
           sessionDuration: const Duration(minutes: 4),
+          caloriesBurned: 24.0,
+          caloriesEstimated: false,
           synced: false,
           updatedAt: todayMorning,
         ),
@@ -105,6 +109,8 @@ void main() {
           reps: 0,
           plankDuration: const Duration(seconds: 45),
           sessionDuration: const Duration(minutes: 1),
+          caloriesBurned: 2.9,
+          caloriesEstimated: true,
           synced: false,
           updatedAt: todayMorning,
         ),
@@ -116,6 +122,7 @@ void main() {
           reps: 20,
           plankDuration: Duration.zero,
           sessionDuration: const Duration(minutes: 3),
+          caloriesBurned: null,
           synced: false,
           updatedAt: yesterday,
         ),
@@ -138,17 +145,27 @@ void main() {
         '35',
       );
       expect(find.byType(BarChart), findsOneWidget);
+      expect(find.text('Calories this week'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('history-weekly-calories')))
+            .data,
+        '~27 kcal',
+      );
       expect(find.text('Today'), findsOneWidget);
       expect(find.text('Squat'), findsOneWidget);
       expect(find.text('15 reps'), findsOneWidget);
+      expect(find.textContaining('24 kcal'), findsOneWidget);
       expect(find.text('Plank'), findsOneWidget);
       expect(find.text('00:45 hold'), findsOneWidget);
+      expect(find.textContaining('~2.9 kcal'), findsOneWidget);
 
       await tester.scrollUntilVisible(find.text('Yesterday'), 200);
       await tester.pumpAndSettle();
       expect(find.text('Yesterday'), findsOneWidget);
       expect(find.text('Push-up'), findsOneWidget);
       expect(find.text('20 reps'), findsOneWidget);
+      expect(find.textContaining('Session 03:00 · -'), findsOneWidget);
     },
   );
 

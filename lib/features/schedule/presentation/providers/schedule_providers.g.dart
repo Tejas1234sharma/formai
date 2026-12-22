@@ -390,7 +390,7 @@ final class ScheduleControllerProvider
 }
 
 String _$scheduleControllerHash() =>
-    r'87349e8951ece60d18325776a247f55ea172f2cf';
+    r'fb0cc39fa5611a0865a235f8ead5486e2b4641c2';
 
 /// Coordinates saving/clearing day plans and rescheduling reminders.
 

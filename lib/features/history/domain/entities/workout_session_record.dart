@@ -15,6 +15,8 @@ class WorkoutSessionRecord {
     required this.sessionDuration,
     required this.synced,
     required this.updatedAt,
+    this.caloriesBurned,
+    this.caloriesEstimated = false,
   });
 
   final int id;
@@ -37,6 +39,12 @@ class WorkoutSessionRecord {
   /// Timestamp of last modification for last-write-wins sync.
   final DateTime updatedAt;
 
+  /// Estimated calories burned for this session (`null` for older sessions).
+  final double? caloriesBurned;
+
+  /// `true` when [caloriesBurned] used the default 70 kg weight.
+  final bool caloriesEstimated;
+
   bool get isPlank => exercise == WorkoutExercise.plank;
 }
 
@@ -49,6 +57,8 @@ class NewWorkoutSession {
     required this.reps,
     required this.plankDuration,
     required this.sessionDuration,
+    this.caloriesBurned,
+    this.caloriesEstimated = false,
   });
 
   final WorkoutExercise exercise;
@@ -57,4 +67,6 @@ class NewWorkoutSession {
   final int reps;
   final Duration plankDuration;
   final Duration sessionDuration;
+  final double? caloriesBurned;
+  final bool caloriesEstimated;
 }

@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../profile/domain/usecases/calorie_calculator.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
 import '../../domain/entities/workout_session_record.dart';
 import '../providers/history_providers.dart';
+import '../widgets/calories_this_week_card.dart';
 import '../widgets/history_summary_cards.dart';
 import '../widgets/weekly_workouts_chart.dart';
 
@@ -41,7 +43,35 @@ class HistoryScreen extends ConsumerWidget {
             children: [
               HistorySummaryCards(summary: summary),
               const SizedBox(height: 16),
-              WeeklyWorkoutsChart(weeklyCounts: summary.weeklyCounts),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final caloriesCard = CaloriesThisWeekCard(
+                    weeklyCalories: summary.weeklyCalories,
+                    hasEstimated: summary.hasEstimatedWeeklyCalories,
+                  );
+                  final chart = WeeklyWorkoutsChart(
+                    weeklyCounts: summary.weeklyCounts,
+                  );
+                  if (constraints.maxWidth >= 560) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 3, child: chart),
+                        const SizedBox(width: 12),
+                        Expanded(flex: 2, child: caloriesCard),
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      caloriesCard,
+                      const SizedBox(height: 12),
+                      chart,
+                    ],
+                  );
+                },
+              ),
               const SizedBox(height: 24),
               for (final group in summary.groupedByDay) ...[
                 Padding(
@@ -115,6 +145,10 @@ class _SessionTile extends StatelessWidget {
         ? '${_formatDuration(session.plankDuration)} hold'
         : '${session.reps} ${session.reps == 1 ? 'rep' : 'reps'}';
     final durationText = _formatDuration(session.sessionDuration);
+    final caloriesText = CalorieCalculator.format(
+      session.caloriesBurned,
+      estimated: session.caloriesEstimated,
+    );
 
     return Card(
       margin: EdgeInsets.zero,
@@ -128,7 +162,7 @@ class _SessionTile extends StatelessWidget {
           session.exercise.label,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: Text('$timeText · Session $durationText'),
+        subtitle: Text('$timeText · Session $durationText · $caloriesText'),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
