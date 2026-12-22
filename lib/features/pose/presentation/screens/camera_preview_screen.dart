@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../history/domain/entities/workout_session_record.dart';
 import '../../../history/presentation/providers/history_providers.dart';
+import '../../../workout/domain/entities/push_up_form_check.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
 import '../../../workout/presentation/providers/plank_tracker_controller.dart';
 import '../../../workout/presentation/providers/push_up_tracker_controller.dart';
@@ -16,6 +17,8 @@ import '../../../workout/presentation/providers/voice_coaching_controller.dart';
 import '../../../workout/presentation/widgets/exercise_selector.dart';
 import '../../../workout/presentation/widgets/plank_hud_overlay.dart';
 import '../../../workout/presentation/widgets/pose_setup_tutorial.dart';
+import '../../../workout/presentation/widgets/push_up_debug_overlay.dart';
+import '../../../workout/presentation/widgets/push_up_form_checklist_overlay.dart';
 import '../../../workout/presentation/widgets/push_up_hud_overlay.dart';
 import '../../../workout/presentation/widgets/squat_hud_overlay.dart';
 import '../providers/camera_preview_controller.dart';
@@ -38,42 +41,21 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     with WidgetsBindingObserver {
   DateTime _sessionStartedAt = DateTime.now();
   bool _showSetupBanner = true;
-
-  DeviceOrientation _targetOrientation(WorkoutExercise exercise) {
-    return switch (exercise) {
-      WorkoutExercise.squat => DeviceOrientation.portraitUp,
-      WorkoutExercise.pushUp ||
-      WorkoutExercise.plank => DeviceOrientation.landscapeLeft,
-    };
-  }
-
-  void _applyOrientationFor(WorkoutExercise exercise) {
-    final target = _targetOrientation(exercise);
-    unawaited(SystemChrome.setPreferredOrientations([target]));
-
-    final cameraState = ref.read(cameraPreviewControllerProvider);
-    if (cameraState is CameraReady) {
-      unawaited(cameraState.session.lockOrientation(target));
-    }
-  }
+  bool _showDebugOverlay = false;
 
   @override
   void initState() {
     super.initState();
     _sessionStartedAt = DateTime.now();
     WidgetsBinding.instance.addObserver(this);
-    final selected = ref.read(selectedExerciseProvider);
     unawaited(
-      SystemChrome.setPreferredOrientations([_targetOrientation(selected)]),
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
     );
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    unawaited(
-      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
-    );
     super.dispose();
   }
 
@@ -183,10 +165,9 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     ref.listen(cameraPreviewControllerProvider, (previous, next) {
       final poseController = ref.read(poseDetectionControllerProvider.notifier);
       if (next is CameraReady) {
-        final target = _targetOrientation(ref.read(selectedExerciseProvider));
         unawaited(
           next.session
-              .lockOrientation(target)
+              .lockOrientation(DeviceOrientation.portraitUp)
               .then((_) => poseController.attachSession(next.session)),
         );
       } else if (previous is CameraReady) {
@@ -198,7 +179,6 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
       if (previous != null && previous != next) {
         _sessionStartedAt = DateTime.now();
         setState(() => _showSetupBanner = true);
-        _applyOrientationFor(next);
         ref.read(voiceCoachingControllerProvider.notifier).onExerciseChanged();
       }
     });
@@ -307,6 +287,14 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                     onDismiss: () => setState(() => _showSetupBanner = false),
                   )
                 : null,
+            debugOverlay: PushUpDebugOverlay(
+              snapshot: pushUpState,
+              fps: poseState.fps,
+              targetFps: poseState.targetFps,
+            ),
+            isDebugEnabled: _showDebugOverlay,
+            onToggleDebug: () =>
+                setState(() => _showDebugOverlay = !_showDebugOverlay),
             isMuted: isMuted,
             onToggleMute: voiceController.toggleMute,
             onFinish: () => unawaited(_handleFinishSession()),
@@ -314,6 +302,22 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
               selected: selectedExercise,
               onSelected: selectedExerciseController.select,
             ),
+            centerOverlay: selectedExercise == WorkoutExercise.pushUp
+                ? switch (pushUpState.setupPhase) {
+                    PushUpSetupPhase.checkingForm
+                        when pushUpState.formCheck != null =>
+                      PushUpFormChecklistOverlay(
+                        formCheck: pushUpState.formCheck!,
+                        holdProgress: pushUpState.holdProgress,
+                      ),
+                    PushUpSetupPhase.readyCountdown
+                        when pushUpState.countdownSeconds != null =>
+                      PushUpCountdownOverlay(
+                        seconds: pushUpState.countdownSeconds!,
+                      ),
+                    _ => null,
+                  }
+                : null,
             bottomHud: switch (selectedExercise) {
               WorkoutExercise.squat => SquatHudOverlay(
                 snapshot: squatState,

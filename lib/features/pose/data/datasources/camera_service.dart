@@ -184,6 +184,8 @@ class DeviceCameraService implements CameraService {
 
     final controller = CameraController(
       description,
+      // Keep medium (720x480 on Android CameraX) for accurate distant joints;
+      // FPS stayed ~14 on device at low so lower res only hurt confidence.
       ResolutionPreset.medium,
       enableAudio: false,
       imageFormatGroup: imageFormatGroup,

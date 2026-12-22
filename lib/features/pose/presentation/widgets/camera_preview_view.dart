@@ -19,8 +19,12 @@ class CameraPreviewView extends StatelessWidget {
     this.fps = 0,
     this.targetFps = 18,
     this.bottomHud,
+    this.centerOverlay,
     this.exerciseSelector,
     this.topBanner,
+    this.debugOverlay,
+    this.isDebugEnabled = false,
+    this.onToggleDebug,
     this.isMuted = false,
     this.onToggleMute,
     this.onFinish,
@@ -37,8 +41,12 @@ class CameraPreviewView extends StatelessWidget {
   final double fps;
   final int targetFps;
   final Widget? bottomHud;
+  final Widget? centerOverlay;
   final Widget? exerciseSelector;
   final Widget? topBanner;
+  final Widget? debugOverlay;
+  final bool isDebugEnabled;
+  final VoidCallback? onToggleDebug;
   final bool isMuted;
   final VoidCallback? onToggleMute;
   final VoidCallback? onFinish;
@@ -106,33 +114,69 @@ class CameraPreviewView extends StatelessWidget {
               tooltip: 'Back',
               onPressed: onBack,
             ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: Colors.black54,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
+            const SizedBox(width: 8),
+            Flexible(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.black54,
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
-                  '${activeLens.label} Camera',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  child: Text(
+                    '${activeLens.label} Camera',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
             ),
-            _FpsBadge(fps: fps, targetFps: targetFps),
+            const SizedBox(width: 8),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onToggleDebug != null) ...[
+                  _OverlayCircleButton(
+                    icon: isDebugEnabled
+                        ? Icons.bug_report
+                        : Icons.bug_report_outlined,
+                    tooltip: isDebugEnabled
+                        ? 'Hide debug overlay'
+                        : 'Show debug overlay',
+                    size: 36,
+                    iconSize: 18,
+                    onPressed: onToggleDebug,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                _FpsBadge(fps: fps, targetFps: targetFps),
+              ],
+            ),
           ],
         ),
         if (topBanner != null) ...[
           const SizedBox(height: 10),
           topBanner!,
         ],
+        if (isDebugEnabled && debugOverlay != null) ...[
+          const SizedBox(height: 8),
+          debugOverlay!,
+        ],
         const Spacer(),
+        if (centerOverlay != null) ...[
+          Flexible(
+            flex: 3,
+            child: SingleChildScrollView(child: centerOverlay!),
+          ),
+          const SizedBox(height: 10),
+        ],
         if (exerciseSelector != null) ...[
           exerciseSelector!,
           const SizedBox(height: 10),
@@ -196,14 +240,41 @@ class CameraPreviewView extends StatelessWidget {
             else
               const Spacer(),
             const SizedBox(width: 8),
-            _FpsBadge(fps: fps, targetFps: targetFps),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onToggleDebug != null) ...[
+                  _OverlayCircleButton(
+                    icon: isDebugEnabled
+                        ? Icons.bug_report
+                        : Icons.bug_report_outlined,
+                    tooltip: isDebugEnabled
+                        ? 'Hide debug overlay'
+                        : 'Show debug overlay',
+                    size: 36,
+                    iconSize: 18,
+                    onPressed: onToggleDebug,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                _FpsBadge(fps: fps, targetFps: targetFps),
+              ],
+            ),
           ],
         ),
         if (topBanner != null) ...[
           const SizedBox(height: 6),
           topBanner!,
         ],
+        if (isDebugEnabled && debugOverlay != null) ...[
+          const SizedBox(height: 6),
+          debugOverlay!,
+        ],
         const Spacer(),
+        if (centerOverlay != null) ...[
+          centerOverlay!,
+          const SizedBox(height: 6),
+        ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [

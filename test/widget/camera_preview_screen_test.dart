@@ -141,10 +141,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('pushUp-rep-count')), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('pushUp-rep-count')))
+          .data,
+      '0',
+    );
+    expect(find.text('Arms straight'), findsOneWidget);
+    expect(find.text('Hands under shoulders'), findsOneWidget);
+    expect(find.text('Back straight'), findsOneWidget);
+    expect(find.text('Body in frame'), findsOneWidget);
     expect(find.textContaining('Elbow'), findsOneWidget);
     expect(
       cameraService.sessions.last.lockedOrientations,
-      contains(DeviceOrientation.landscapeLeft),
+      everyElement(DeviceOrientation.portraitUp),
     );
 
     await tester.tap(find.text('Plank'));
@@ -154,8 +164,8 @@ void main() {
     expect(find.text('TIME'), findsOneWidget);
     expect(find.byTooltip('Reset timer'), findsOneWidget);
     expect(
-      cameraService.sessions.last.lockedOrientations.last,
-      DeviceOrientation.landscapeLeft,
+      cameraService.sessions.last.lockedOrientations,
+      everyElement(DeviceOrientation.portraitUp),
     );
 
     expect(find.byTooltip('Mute voice'), findsOneWidget);
@@ -175,5 +185,56 @@ void main() {
     await tester.tap(find.byTooltip('Mute voice'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Unmute voice'), findsOneWidget);
+
+    expect(find.textContaining('Align(S-H-A):'), findsNothing);
+    await tester.tap(find.byTooltip('Show debug overlay'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Align(S-H-A):'), findsOneWidget);
+    expect(find.textContaining('Conf L'), findsOneWidget);
+    await tester.tap(find.byTooltip('Hide debug overlay'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Align(S-H-A):'), findsNothing);
+  });
+
+  testWidgets('Push-up setup sheet scrolls cleanly without overflow on short screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 420);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final permissionRepo = FakeCameraPermissionRepository(
+      status: CameraPermissionState.granted,
+    );
+    final cameraService = FakeCameraService();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        permissionRepo: permissionRepo,
+        cameraService: cameraService,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Push-up'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Push-up Camera Setup'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.scrollUntilVisible(
+      find.text('Got it'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Got it'), findsOneWidget);
+    expect(
+      find.textContaining('2–3 meters back'),
+      findsOneWidget,
+    );
   });
 }

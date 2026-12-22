@@ -20,7 +20,8 @@ class PushUpHudOverlay extends StatelessWidget {
       PushUpFeedback.goodDepth ||
       PushUpFeedback.repCounted => const Color(0xFF00E5C4),
       PushUpFeedback.goLower ||
-      PushUpFeedback.notInPosition => Colors.amber,
+      PushUpFeedback.notInPosition ||
+      PushUpFeedback.lowConfidence => Colors.amber,
       PushUpFeedback.ready || PushUpFeedback.noPerson => Colors.white70,
     };
   }

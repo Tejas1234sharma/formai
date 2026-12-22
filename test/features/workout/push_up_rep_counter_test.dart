@@ -3,6 +3,7 @@ import 'package:form_ai/features/pose/domain/entities/pose_detection_result.dart
 import 'package:form_ai/features/pose/domain/entities/pose_joint.dart';
 import 'package:form_ai/features/pose/domain/entities/pose_landmark_point.dart';
 import 'package:form_ai/features/workout/domain/entities/push_up_state.dart';
+import 'package:form_ai/features/workout/domain/usecases/angle_smoother.dart';
 import 'package:form_ai/features/workout/domain/usecases/push_up_rep_counter.dart';
 
 PoseLandmarkPoint _pt(
@@ -277,5 +278,126 @@ void main() {
         expect(PushUpRepCounter.extractElbowAngle(empty), isNull);
       },
     );
+
+    test('AdaptiveAngleSmoother stays gentle on jitter and snappy on fast reps', () {
+      final smoother = AdaptiveAngleSmoother(
+        minAlpha: 0.35,
+        maxAlpha: 0.85,
+        lowDeltaDegrees: 8.0,
+        highDeltaDegrees: 25.0,
+      );
+      expect(smoother.add(160), closeTo(160, 1e-6));
+
+      // Small 4° jitter uses minAlpha (0.35) -> 160 + 0.35*(-4) = 158.6.
+      expect(smoother.add(156), closeTo(158.6, 1e-6));
+
+      // Large fast drop (158.6 -> 88.6 = 70° delta >= 25°) uses maxAlpha (0.85).
+      final fast = smoother.add(88.6)!;
+      expect(fast, closeTo(0.85 * 88.6 + 0.15 * 158.6, 1e-6));
+    });
+
+    test('bottomConfirmationFrames = 1 catches brief bottom at low FPS', () {
+      final counter = PushUpRepCounter(
+        confirmationFrames: 2,
+        bottomConfirmationFrames: 1,
+      );
+
+      // Single frame below 90° (84°) enters bottom immediately.
+      _feed(counter, [170, 140, 130, 84, 115, 130, 165, 170]);
+
+      expect(counter.snapshot.repCount, 1);
+      expect(counter.snapshot.feedback, PushUpFeedback.repCounted);
+    });
+
+    test('lowConfidence pauses counting and shows Move closer / side view', () {
+      final counter = PushUpRepCounter();
+
+      _feed(counter, [170, 140, 125, 86, 82, 112, 138, 164, 170]);
+      expect(counter.snapshot.repCount, 1);
+
+      final paused = counter.update(null, lowConfidence: true);
+      expect(paused.repCount, 1);
+      expect(paused.feedback, PushUpFeedback.lowConfidence);
+      expect(paused.feedback.label, 'Move closer / side view');
+    });
+
+    test('logs min/max elbow angles per attempt via onAttemptComplete', () {
+      final logs = <PushUpAttemptLog>[];
+      final counter = PushUpRepCounter(
+        bottomConfirmationFrames: 1,
+        onAttemptComplete: logs.add,
+      );
+
+      // Attempt 1: valid full rep.
+      _feed(counter, [172, 140, 125, 83, 120, 140, 165, 170]);
+      // Attempt 2: half rep (only reaches 102°).
+      _feed(counter, [140, 120, 102, 130, 165, 170]);
+
+      expect(logs, hasLength(2));
+      expect(logs[0].counted, isTrue);
+      expect(logs[0].reason, 'counted');
+      expect(logs[0].minElbowAngle, closeTo(83.0, 1e-6));
+      expect(logs[0].maxElbowAngle, closeTo(172.0, 1e-6));
+
+      expect(logs[1].counted, isFalse);
+      expect(logs[1].reason, 'halfRep');
+      expect(logs[1].minElbowAngle, closeTo(102.0, 1e-6));
+    });
+
+    test('selectBestArm picks higher-confidence side and keeps raw angles', () {
+      final pose = PoseDetectionResult(
+        landmarks: {
+          // Left arm low confidence (0.40) -> angle 180°.
+          PoseJoint.leftShoulder: _pt(
+            PoseJoint.leftShoulder,
+            0,
+            0,
+            likelihood: 0.40,
+          ),
+          PoseJoint.leftElbow: _pt(
+            PoseJoint.leftElbow,
+            0,
+            100,
+            likelihood: 0.40,
+          ),
+          PoseJoint.leftWrist: _pt(
+            PoseJoint.leftWrist,
+            0,
+            200,
+            likelihood: 0.40,
+          ),
+          // Right arm strong confidence (0.90) -> angle 90°.
+          PoseJoint.rightShoulder: _pt(
+            PoseJoint.rightShoulder,
+            0,
+            0,
+            likelihood: 0.90,
+          ),
+          PoseJoint.rightElbow: _pt(
+            PoseJoint.rightElbow,
+            0,
+            100,
+            likelihood: 0.90,
+          ),
+          PoseJoint.rightWrist: _pt(
+            PoseJoint.rightWrist,
+            100,
+            100,
+            likelihood: 0.90,
+          ),
+        },
+        imageWidth: 480,
+        imageHeight: 640,
+        rotationDegrees: 90,
+        isMirrored: false,
+        swapDimensionsForRotation: true,
+      );
+
+      final result = PushUpRepCounter.selectBestArm(pose, minConfidence: 0.55);
+      expect(result.side, 'R');
+      expect(result.angle, closeTo(90.0, 1e-6));
+      expect(result.leftElbowAngle, closeTo(180.0, 1e-6));
+      expect(result.rightElbowAngle, closeTo(90.0, 1e-6));
+    });
   });
 }

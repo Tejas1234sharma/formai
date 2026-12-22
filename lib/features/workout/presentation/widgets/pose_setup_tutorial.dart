@@ -17,8 +17,8 @@ class PoseSetupTutorialBanner extends StatelessWidget {
   String _shortHint(WorkoutExercise exercise) {
     return switch (exercise) {
       WorkoutExercise.squat => 'Portrait · Side or 3/4 view',
-      WorkoutExercise.pushUp => 'Horizontal view · Phone on the floor',
-      WorkoutExercise.plank => 'Horizontal view · Full body side-on',
+      WorkoutExercise.pushUp => 'Portrait · Side view, phone on floor',
+      WorkoutExercise.plank => 'Portrait · Side view, full body in frame',
     };
   }
 
@@ -102,6 +102,7 @@ Future<void> showPoseSetupTutorialSheet(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (context) => _PoseSetupSheetContent(exercise: exercise),
   );
 }
@@ -114,18 +115,18 @@ class _PoseSetupSheetContent extends StatelessWidget {
   List<String> _tips(WorkoutExercise exercise) {
     return switch (exercise) {
       WorkoutExercise.squat => const [
-        'Prop your phone about waist-high, 2–2.5m away.',
+        'Keep your phone upright (portrait), about waist-high, 2–3m away.',
         'Stand side-on or at a 3/4 angle so hip, knee, and ankle stay visible.',
         'Use bright room lighting and avoid busy backgrounds.',
       ],
       WorkoutExercise.pushUp => const [
-        'Screen rotates to horizontal view automatically for wide framing.',
-        'Place your phone on the floor to your side (~1.5–2m away).',
-        'Keep shoulder, elbow, wrist, and hip visible in frame.',
+        'Place your phone on the floor at your side, upright in portrait mode.',
+        'Step 2–3 meters back so your full horizontal body fits in frame.',
+        'Keep your shoulder, elbow, wrist, and hip clearly visible.',
       ],
       WorkoutExercise.plank => const [
-        'Screen rotates to horizontal view automatically for wide framing.',
-        'Place your phone low on the floor side-on (~1.5–2m away).',
+        'Place your phone on the floor at your side, upright in portrait mode.',
+        'Step 2–3 meters back so your full body fits side-on in frame.',
         'Keep shoulder, hip, and ankle aligned (< 10° bend) so the timer runs.',
       ],
     };
@@ -147,7 +148,8 @@ class _PoseSetupSheetContent extends StatelessWidget {
     final tips = _tips(exercise);
 
     return SafeArea(
-      child: Padding(
+      top: false,
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,

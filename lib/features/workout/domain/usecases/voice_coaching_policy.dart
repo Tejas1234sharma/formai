@@ -1,4 +1,5 @@
 import '../entities/plank_state.dart';
+import '../entities/push_up_form_check.dart';
 import '../entities/push_up_state.dart';
 import '../entities/squat_state.dart';
 import '../entities/workout_exercise.dart';
@@ -77,6 +78,37 @@ class VoiceCoachingPolicy {
   Future<void> handlePushUp(PushUpSnapshot snapshot, {DateTime? now}) async {
     final timestamp = now ?? DateTime.now();
 
+    if (snapshot.voiceEvent == PushUpSetupVoiceEvent.startCountdown) {
+      _lastCue = null;
+      await _speakImmediate('Perfect form. Starting in 3, 2, 1, go');
+      return;
+    }
+    if (snapshot.voiceEvent == PushUpSetupVoiceEvent.cancelCountdown) {
+      _lastCue = null;
+      await coach.stop();
+      return;
+    }
+    if (snapshot.voiceEvent == PushUpSetupVoiceEvent.keepBackStraight) {
+      _lastCue = null;
+      await _speakImmediate('Keep your back straight');
+      return;
+    }
+
+    if (snapshot.setupPhase == PushUpSetupPhase.readyCountdown) {
+      return;
+    }
+
+    if (snapshot.setupPhase == PushUpSetupPhase.checkingForm) {
+      final setupCue = snapshot.formCheck?.firstFailingCue;
+      final isNoPerson = setupCue == 'Step into frame';
+      await _handleCue(
+        setupCue,
+        cooldown: isNoPerson ? noPersonCooldown : cueCooldown,
+        now: timestamp,
+      );
+      return;
+    }
+
     if (snapshot.repCount < _lastPushUpReps) {
       _lastPushUpReps = snapshot.repCount;
     } else if (snapshot.repCount > _lastPushUpReps) {
@@ -89,13 +121,16 @@ class VoiceCoachingPolicy {
     final cue = switch (snapshot.feedback) {
       PushUpFeedback.goLower => 'Go lower',
       PushUpFeedback.notInPosition => 'Get into push-up position',
+      PushUpFeedback.lowConfidence => 'Move closer',
       PushUpFeedback.noPerson => 'Step into frame',
       PushUpFeedback.ready ||
       PushUpFeedback.goodDepth ||
       PushUpFeedback.repCounted => null,
     };
 
-    final cooldown = snapshot.feedback == PushUpFeedback.noPerson
+    final cooldown =
+        snapshot.feedback == PushUpFeedback.noPerson ||
+            snapshot.feedback == PushUpFeedback.lowConfidence
         ? noPersonCooldown
         : cueCooldown;
     await _handleCue(cue, cooldown: cooldown, now: timestamp);

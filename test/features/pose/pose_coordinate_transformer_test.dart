@@ -119,6 +119,54 @@ void main() {
       expect(center.dy, closeTo(320, 0.001));
     });
 
+    test('maps horizontal body inside portrait preview (back & mirrored front)', () {
+      // Phone stays portrait (Android rotation 90° back, 270° front):
+      // Raw frame 640x480 -> rotated portrait 480x640.
+      // Viewport 360x800 (portrait): scale = 800/640 = 1.25, offsetX = (360-600)/2 = -120.
+      // Horizontal body spans x=120..360 at y=400.
+      final backShoulder = PoseCoordinateTransformer.mapToViewport(
+        x: 120,
+        y: 400,
+        imageWidth: 640,
+        imageHeight: 480,
+        rotationDegrees: 90,
+        swapDimensionsForRotation: true,
+        isMirrored: false,
+        viewportWidth: 360,
+        viewportHeight: 800,
+      );
+      final backAnkle = PoseCoordinateTransformer.mapToViewport(
+        x: 360,
+        y: 400,
+        imageWidth: 640,
+        imageHeight: 480,
+        rotationDegrees: 90,
+        swapDimensionsForRotation: true,
+        isMirrored: false,
+        viewportWidth: 360,
+        viewportHeight: 800,
+      );
+      expect(backShoulder.dx, closeTo(30, 0.001));
+      expect(backAnkle.dx, closeTo(330, 0.001));
+      expect(backShoulder.dy, closeTo(500, 0.001));
+      expect(backAnkle.dy, closeTo(500, 0.001));
+
+      // Front camera mirrors x: 480 - 120 = 360 -> 360*1.25 - 120 = 330.
+      final frontShoulder = PoseCoordinateTransformer.mapToViewport(
+        x: 120,
+        y: 400,
+        imageWidth: 640,
+        imageHeight: 480,
+        rotationDegrees: 270,
+        swapDimensionsForRotation: true,
+        isMirrored: true,
+        viewportWidth: 360,
+        viewportHeight: 800,
+      );
+      expect(frontShoulder.dx, closeTo(330, 0.001));
+      expect(frontShoulder.dy, closeTo(500, 0.001));
+    });
+
     test('maps horizontal landscape coordinates for back and mirrored front', () {
       // In landscapeLeft, Android compensated rotation is 0° (no swap).
       // Image: 640x480 (ratio 4/3). Viewport: 800x480 (wider).
