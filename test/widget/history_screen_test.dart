@@ -152,6 +152,32 @@ void main() {
             .data,
         '~27 kcal',
       );
+      expect(find.byKey(const ValueKey('streak-badge')), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('history-monthly-chart')),
+      );
+      expect(find.text('Last 4 weeks'), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('history-personal-bests')),
+      );
+      expect(find.text('Personal Bests'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('pb-squats'))).data,
+        '15',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('pb-pushups'))).data,
+        '20',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('pb-plank'))).data,
+        '00:45',
+      );
+
+      await tester.scrollUntilVisible(find.text('Today'), 200);
+      await tester.pumpAndSettle();
       expect(find.text('Today'), findsOneWidget);
       expect(find.text('Squat'), findsOneWidget);
       expect(find.text('15 reps'), findsOneWidget);

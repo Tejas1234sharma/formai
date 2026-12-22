@@ -10,6 +10,9 @@ import '../../domain/entities/workout_session_record.dart';
 import '../providers/history_providers.dart';
 import '../widgets/calories_this_week_card.dart';
 import '../widgets/history_summary_cards.dart';
+import '../widgets/monthly_workouts_chart.dart';
+import '../widgets/personal_bests_card.dart';
+import '../widgets/streak_badge.dart';
 import '../widgets/weekly_workouts_chart.dart';
 
 /// Displays locally stored workout history, summary stats, and a weekly chart.
@@ -19,16 +22,25 @@ class HistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(historySummaryProvider);
+    final streak = ref.watch(streakSummaryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('History')),
+      appBar: AppBar(
+        title: const Text('History'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(child: StreakBadge(streakDays: streak.currentStreak)),
+          ),
+        ],
+      ),
       body: summaryAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
+        error: (_, _) => const Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(24),
             child: Text(
-              'Could not load workout history.\n$error',
+              'Could not load your workout history right now. Please try again.',
               textAlign: TextAlign.center,
             ),
           ),
@@ -72,6 +84,12 @@ class HistoryScreen extends ConsumerWidget {
                   );
                 },
               ),
+              const SizedBox(height: 16),
+              MonthlyWorkoutsChart(
+                monthlyWeeklyCounts: summary.monthlyWeeklyCounts,
+              ),
+              const SizedBox(height: 16),
+              PersonalBestsCard(bests: summary.personalBests),
               const SizedBox(height: 24),
               for (final group in summary.groupedByDay) ...[
                 Padding(

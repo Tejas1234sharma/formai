@@ -7,6 +7,7 @@ import '../../data/repositories/drift_workout_history_repository.dart';
 import '../../domain/entities/history_summary.dart';
 import '../../domain/entities/workout_session_record.dart';
 import '../../domain/repositories/workout_history_repository.dart';
+import '../../domain/usecases/streak_calculator.dart';
 
 part 'history_providers.g.dart';
 
@@ -36,4 +37,11 @@ AsyncValue<HistorySummary> historySummary(Ref ref) {
   return ref
       .watch(workoutSessionsProvider)
       .whenData(HistorySummary.fromSessions);
+}
+
+/// Current and best workout streaks derived from [historySummaryProvider].
+@riverpod
+StreakSummary streakSummary(Ref ref) {
+  return ref.watch(historySummaryProvider).value?.streak ??
+      const StreakSummary(currentStreak: 0, bestStreak: 0);
 }

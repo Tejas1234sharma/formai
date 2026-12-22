@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../auth/presentation/widgets/account_sync_card.dart';
+import '../../../history/presentation/providers/history_providers.dart';
 import '../../domain/entities/user_profile.dart';
 import '../../domain/usecases/bmi_calculator.dart';
 import '../../domain/usecases/profile_validator.dart';
@@ -109,6 +110,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(userProfileProvider);
+    final streak = ref.watch(streakSummaryProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -116,11 +118,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       appBar: AppBar(title: const Text('Profile')),
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
+        error: (_, _) => const Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(24),
             child: Text(
-              'Could not load profile.\n$error',
+              'Could not load your profile right now. Please try again.',
               textAlign: TextAlign.center,
             ),
           ),
@@ -139,6 +141,58 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const AccountSyncCard(),
+                    const SizedBox(height: 16),
+                    Card(
+                      key: const ValueKey('profile-best-streak-card'),
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: Colors.deepOrange.withValues(
+                                alpha: 0.14,
+                              ),
+                              foregroundColor: Colors.deepOrange,
+                              child: const Icon(Icons.local_fire_department),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Best streak',
+                                    style: theme.textTheme.labelMedium?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${streak.bestStreak} ${streak.bestStreak == 1 ? 'day' : 'days'}',
+                                    key: const ValueKey(
+                                      'profile-best-streak-value',
+                                    ),
+                                    style: theme.textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              'Current: ${streak.currentStreak}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     BmiCard(bmi: bmi),
                     const SizedBox(height: 16),

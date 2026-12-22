@@ -20,11 +20,11 @@ class ScheduleScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Weekly Schedule')),
       body: weekAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(
+        error: (_, _) => const Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(24),
             child: Text(
-              'Could not load workout schedule.\n$error',
+              'Could not load your workout schedule right now. Please try again.',
               textAlign: TextAlign.center,
             ),
           ),

@@ -1,3 +1,5 @@
+import '../../../workout/domain/entities/workout_exercise.dart';
+import '../usecases/streak_calculator.dart';
 import 'workout_session_record.dart';
 
 /// Workout count for a single calendar day (used by the weekly bar chart).
@@ -7,6 +9,32 @@ class DailyWorkoutCount {
   /// Midnight local date for this bucket.
   final DateTime date;
   final int count;
+}
+
+/// Workout count for a 7-day window (used by the monthly bar chart).
+class WeeklyWorkoutCount {
+  const WeeklyWorkoutCount({
+    required this.weekStart,
+    required this.weekEnd,
+    required this.count,
+  });
+
+  final DateTime weekStart;
+  final DateTime weekEnd;
+  final int count;
+}
+
+/// Best single-session achievements across all saved workouts.
+class PersonalBests {
+  const PersonalBests({
+    required this.maxSquats,
+    required this.maxPushUps,
+    required this.longestPlankSeconds,
+  });
+
+  final int maxSquats;
+  final int maxPushUps;
+  final int longestPlankSeconds;
 }
 
 /// Sessions grouped under a single calendar day.
@@ -28,6 +56,13 @@ class HistorySummary {
     required this.groupedByDay,
     this.weeklyCalories,
     this.hasEstimatedWeeklyCalories = false,
+    this.monthlyWeeklyCounts = const [],
+    this.streak = const StreakSummary(currentStreak: 0, bestStreak: 0),
+    this.personalBests = const PersonalBests(
+      maxSquats: 0,
+      maxPushUps: 0,
+      longestPlankSeconds: 0,
+    ),
   });
 
   final int totalWorkouts;
@@ -43,6 +78,15 @@ class HistorySummary {
   /// Exactly 7 entries ordered oldest -> newest ending at today.
   final List<DailyWorkoutCount> weeklyCounts;
 
+  /// Exactly 4 seven-day buckets ordered oldest -> newest ending at today.
+  final List<WeeklyWorkoutCount> monthlyWeeklyCounts;
+
+  /// Current and best consecutive-day streaks.
+  final StreakSummary streak;
+
+  /// Best single-session squat reps, push-up reps, and plank hold seconds.
+  final PersonalBests personalBests;
+
   /// Sessions grouped by local calendar day, newest day first.
   final List<DayWorkoutGroup> groupedByDay;
 
@@ -57,17 +101,33 @@ class HistorySummary {
 
     var totalReps = 0;
     var totalPlankSeconds = 0;
+    var maxSquats = 0;
+    var maxPushUps = 0;
+    var longestPlankSeconds = 0;
     var weeklyCaloriesSum = 0.0;
     var hasWeeklyCalories = false;
     var hasEstimatedWeeklyCalories = false;
     final countsByDay = <DateTime, int>{};
     final groupsMap = <DateTime, List<WorkoutSessionRecord>>{};
+    final completedDates = <DateTime>[];
 
     for (final session in sessions) {
       totalReps += session.reps;
       totalPlankSeconds += session.plankDuration.inSeconds;
 
+      switch (session.exercise) {
+        case WorkoutExercise.squat:
+          if (session.reps > maxSquats) maxSquats = session.reps;
+        case WorkoutExercise.pushUp:
+          if (session.reps > maxPushUps) maxPushUps = session.reps;
+        case WorkoutExercise.plank:
+          if (session.plankDuration.inSeconds > longestPlankSeconds) {
+            longestPlankSeconds = session.plankDuration.inSeconds;
+          }
+      }
+
       final localEnded = session.endedAt.toLocal();
+      completedDates.add(localEnded);
       final dayKey = DateTime(localEnded.year, localEnded.month, localEnded.day);
       countsByDay[dayKey] = (countsByDay[dayKey] ?? 0) + 1;
       groupsMap.putIfAbsent(dayKey, () => []).add(session);
@@ -91,6 +151,21 @@ class HistorySummary {
       );
     }
 
+    // 4 rolling 7-day buckets ending at today (oldest -> newest).
+    final monthlyWeeklyCounts = <WeeklyWorkoutCount>[];
+    for (var weekOffset = 3; weekOffset >= 0; weekOffset--) {
+      final end = DateTime(today.year, today.month, today.day - (weekOffset * 7));
+      final start = DateTime(end.year, end.month, end.day - 6);
+      var count = 0;
+      for (var d = 0; d < 7; d++) {
+        final day = DateTime(start.year, start.month, start.day + d);
+        count += countsByDay[day] ?? 0;
+      }
+      monthlyWeeklyCounts.add(
+        WeeklyWorkoutCount(weekStart: start, weekEnd: end, count: count),
+      );
+    }
+
     final sortedDays = groupsMap.keys.toList()
       ..sort((a, b) => b.compareTo(a));
     final groupedByDay = [
@@ -110,6 +185,13 @@ class HistorySummary {
       weeklyCalories: hasWeeklyCalories ? weeklyCaloriesSum : null,
       hasEstimatedWeeklyCalories: hasEstimatedWeeklyCalories,
       weeklyCounts: List.unmodifiable(weeklyCounts),
+      monthlyWeeklyCounts: List.unmodifiable(monthlyWeeklyCounts),
+      streak: StreakCalculator.calculate(completedDates, referenceDate: today),
+      personalBests: PersonalBests(
+        maxSquats: maxSquats,
+        maxPushUps: maxPushUps,
+        longestPlankSeconds: longestPlankSeconds,
+      ),
       groupedByDay: List.unmodifiable(groupedByDay),
     );
   }

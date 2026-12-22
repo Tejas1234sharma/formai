@@ -149,6 +149,17 @@ void main() {
       expect(summary.weeklyCounts.last.count, 2); // Dec 20
       expect(summary.weeklyCounts[4].count, 1); // Dec 18
       expect(summary.weeklyCounts[5].count, 0); // Dec 19
+
+      expect(summary.monthlyWeeklyCounts, hasLength(4));
+      expect(summary.monthlyWeeklyCounts.last.count, 3);
+      expect(summary.monthlyWeeklyCounts.first.count, 0);
+
+      expect(summary.streak.currentStreak, 1);
+      expect(summary.streak.bestStreak, 1);
+
+      expect(summary.personalBests.maxSquats, 10);
+      expect(summary.personalBests.maxPushUps, 15);
+      expect(summary.personalBests.longestPlankSeconds, 45);
     });
   });
 }

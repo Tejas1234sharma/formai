@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../history/presentation/providers/history_providers.dart';
+import '../../../history/presentation/widgets/streak_badge.dart';
 import '../../../schedule/presentation/widgets/todays_workout_card.dart';
 import '../providers/exercise_catalog_provider.dart';
 import '../widgets/exercise_card.dart';
@@ -14,6 +16,7 @@ class WorkoutHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final exercises = ref.watch(exerciseCatalogProvider);
+    final streak = ref.watch(streakSummaryProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -21,6 +24,8 @@ class WorkoutHomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('FormAI'),
         actions: [
+          Center(child: StreakBadge(streakDays: streak.currentStreak)),
+          const SizedBox(width: 4),
           IconButton(
             tooltip: 'Weekly schedule',
             onPressed: () => context.pushNamed(AppRoutes.scheduleName),

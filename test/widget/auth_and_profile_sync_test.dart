@@ -6,10 +6,12 @@ import 'package:form_ai/features/auth/domain/entities/auth_user.dart';
 import 'package:form_ai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:form_ai/features/auth/presentation/providers/auth_providers.dart';
 import 'package:form_ai/features/auth/presentation/screens/auth_screen.dart';
+import 'package:form_ai/features/history/presentation/providers/history_providers.dart';
 import 'package:form_ai/features/profile/presentation/providers/profile_providers.dart';
 import 'package:form_ai/features/profile/presentation/screens/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'history_screen_test.dart';
 import 'profile_screen_test.dart';
 
 class FakeAuthRepository implements AuthRepository {
@@ -112,14 +114,17 @@ void main() {
   ) async {
     final authRepo = FakeAuthRepository(user: null);
     final profileRepo = FakeProfileRepository();
+    final historyRepo = FakeWorkoutHistoryRepository();
     addTearDown(authRepo.dispose);
     addTearDown(profileRepo.dispose);
+    addTearDown(historyRepo.dispose);
 
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepo),
           profileRepositoryProvider.overrideWithValue(profileRepo),
+          workoutHistoryRepositoryProvider.overrideWithValue(historyRepo),
         ],
         child: const MaterialApp(home: ProfileScreen()),
       ),
@@ -140,14 +145,17 @@ void main() {
         user: const AuthUser(id: 'u1', email: 'tejas@example.com'),
       );
       final profileRepo = FakeProfileRepository();
+      final historyRepo = FakeWorkoutHistoryRepository();
       addTearDown(authRepo.dispose);
       addTearDown(profileRepo.dispose);
+      addTearDown(historyRepo.dispose);
 
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             authRepositoryProvider.overrideWithValue(authRepo),
             profileRepositoryProvider.overrideWithValue(profileRepo),
+            workoutHistoryRepositoryProvider.overrideWithValue(historyRepo),
           ],
           child: const MaterialApp(home: ProfileScreen()),
         ),

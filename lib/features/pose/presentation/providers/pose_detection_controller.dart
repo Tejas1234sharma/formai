@@ -203,11 +203,13 @@ class PoseDetectionController extends _$PoseDetectionController {
       final avgMs = _perfProcessedCount == 0
           ? 0.0
           : _perfTotalMs / _perfProcessedCount;
-      debugPrint(
-        '[PosePerf] fps=${fps.toStringAsFixed(1)} '
-        'avgMs=${avgMs.toStringAsFixed(1)} maxMs=$_perfMaxMs '
-        'dropped=$_perfDroppedCount frame=${frameWidth}x$frameHeight',
-      );
+      if (kDebugMode) {
+        debugPrint(
+          '[PosePerf] fps=${fps.toStringAsFixed(1)} '
+          'avgMs=${avgMs.toStringAsFixed(1)} maxMs=$_perfMaxMs '
+          'dropped=$_perfDroppedCount frame=${frameWidth}x$frameHeight',
+        );
+      }
       _perfProcessedCount = 0;
       _perfDroppedCount = 0;
       _perfTotalMs = 0;

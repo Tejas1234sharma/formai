@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:form_ai/features/history/presentation/providers/history_providers.dart';
 import 'package:form_ai/features/profile/domain/entities/user_profile.dart';
 import 'package:form_ai/features/profile/domain/repositories/profile_repository.dart';
 import 'package:form_ai/features/profile/presentation/providers/profile_providers.dart';
 import 'package:form_ai/features/profile/presentation/screens/profile_screen.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'history_screen_test.dart';
 
 class FakeProfileRepository implements ProfileRepository {
   FakeProfileRepository([this._profile]);
@@ -39,15 +42,25 @@ void main() {
     tester,
   ) async {
     final repo = FakeProfileRepository();
+    final historyRepo = FakeWorkoutHistoryRepository();
     addTearDown(repo.dispose);
+    addTearDown(historyRepo.dispose);
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [profileRepositoryProvider.overrideWithValue(repo)],
+        overrides: [
+          profileRepositoryProvider.overrideWithValue(repo),
+          workoutHistoryRepositoryProvider.overrideWithValue(historyRepo),
+        ],
         child: const MaterialApp(home: ProfileScreen()),
       ),
     );
     await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('profile-best-streak-card')),
+      findsOneWidget,
+    );
 
     // Enter invalid values first.
     await tester.enterText(

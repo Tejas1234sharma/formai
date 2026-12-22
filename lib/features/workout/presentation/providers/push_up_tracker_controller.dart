@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../pose/domain/entities/body_side.dart';
@@ -45,7 +44,6 @@ class PushUpTrackerController extends _$PushUpTrackerController {
     confirmationFrames: 2,
     bottomConfirmationFrames: 1,
     minRepDuration: const Duration(milliseconds: 550),
-    onAttemptComplete: _logAttempt,
   );
   final AdaptiveAngleSmoother _smoother = AdaptiveAngleSmoother(
     minAlpha: 0.35,
@@ -260,16 +258,5 @@ class PushUpTrackerController extends _$PushUpTrackerController {
       return lConf >= rConf ? left : right;
     }
     return left ?? right ?? leftSide ?? rightSide;
-  }
-
-  void _logAttempt(PushUpAttemptLog log) {
-    final minStr = log.minElbowAngle?.toStringAsFixed(1) ?? '--';
-    final maxStr = log.maxElbowAngle?.toStringAsFixed(1) ?? '--';
-    final sideStr = _lastActiveSide ?? '--';
-    debugPrint(
-      '[PushUp] attempt=#${log.attemptNumber} counted=${log.counted} '
-      'reason=${log.reason} min=$minStr° max=$maxStr° '
-      'dur=${log.duration.inMilliseconds}ms side=$sideStr',
-    );
   }
 }

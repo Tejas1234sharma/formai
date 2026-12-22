@@ -204,3 +204,49 @@ final class HistorySummaryProvider
 }
 
 String _$historySummaryHash() => r'1e0924af2f6c21c6ece8c7b9b44f4150f9eaf865';
+
+/// Current and best workout streaks derived from [historySummaryProvider].
+
+@ProviderFor(streakSummary)
+final streakSummaryProvider = StreakSummaryProvider._();
+
+/// Current and best workout streaks derived from [historySummaryProvider].
+
+final class StreakSummaryProvider
+    extends $FunctionalProvider<StreakSummary, StreakSummary, StreakSummary>
+    with $Provider<StreakSummary> {
+  /// Current and best workout streaks derived from [historySummaryProvider].
+  StreakSummaryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'streakSummaryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$streakSummaryHash();
+
+  @$internal
+  @override
+  $ProviderElement<StreakSummary> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  StreakSummary create(Ref ref) {
+    return streakSummary(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(StreakSummary value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<StreakSummary>(value),
+    );
+  }
+}
+
+String _$streakSummaryHash() => r'90f87b1056f94dd4d6f74497db5151c30fdd9bca';
