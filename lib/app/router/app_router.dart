@@ -5,6 +5,7 @@ import '../../core/widgets/placeholder_screen.dart';
 import '../../core/widgets/scaffold_with_nav_bar.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/pose/presentation/screens/camera_preview_screen.dart';
+import '../../features/schedule/presentation/screens/schedule_screen.dart';
 import '../../features/workout/domain/entities/workout_exercise.dart';
 import '../../features/workout/presentation/screens/exercise_detail_screen.dart';
 import '../../features/workout/presentation/screens/workout_home_screen.dart';
@@ -42,6 +43,11 @@ GoRouter appRouter(Ref ref) {
                 name: AppRoutes.workoutName,
                 builder: (context, state) => const WorkoutHomeScreen(),
                 routes: [
+                  GoRoute(
+                    path: AppRoutes.schedulePath,
+                    name: AppRoutes.scheduleName,
+                    builder: (context, state) => const ScheduleScreen(),
+                  ),
                   GoRoute(
                     path: AppRoutes.exerciseDetailPath,
                     name: AppRoutes.exerciseDetailName,

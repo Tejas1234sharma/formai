@@ -107,6 +107,13 @@ class ExerciseDetailScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          Text(
+            info.description,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
           const SizedBox(height: 20),
           _SectionTitle(
             icon: Icons.format_list_numbered,
@@ -173,21 +180,42 @@ class ExerciseDetailScreen extends ConsumerWidget {
             color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
             child: Padding(
               padding: const EdgeInsets.all(14),
-              child: Row(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.tips_and_updates_outlined,
-                    color: colorScheme.primary,
-                    size: 20,
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.tips_and_updates_outlined,
+                        color: colorScheme.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Camera Setup & Thresholds',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      info.cameraTip,
-                      style: theme.textTheme.bodySmall,
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tracked joints: ${info.trackedJoints}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Thresholds: ${info.thresholdText}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(info.cameraTip, style: theme.textTheme.bodySmall),
                 ],
               ),
             ),

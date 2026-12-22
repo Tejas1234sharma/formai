@@ -3,10 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../schedule/presentation/widgets/todays_workout_card.dart';
 import '../providers/exercise_catalog_provider.dart';
 import '../widgets/exercise_card.dart';
 
-/// Workout tab home screen displaying the FormAI exercise library.
+/// Workout tab home screen displaying Today's Workout and the exercise library.
 class WorkoutHomeScreen extends ConsumerWidget {
   const WorkoutHomeScreen({super.key});
 
@@ -17,10 +18,21 @@ class WorkoutHomeScreen extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('FormAI')),
+      appBar: AppBar(
+        title: const Text('FormAI'),
+        actions: [
+          IconButton(
+            tooltip: 'Weekly schedule',
+            onPressed: () => context.pushNamed(AppRoutes.scheduleName),
+            icon: const Icon(Icons.calendar_month_outlined),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const TodaysWorkoutCard(),
+          const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(

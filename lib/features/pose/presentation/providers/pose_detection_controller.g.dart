@@ -104,7 +104,7 @@ final class PoseDetectionControllerProvider
 }
 
 String _$poseDetectionControllerHash() =>
-    r'73427c8d1620a67799e829932b330fd6e601b559';
+    r'da4ac5fe0afbcc0ca40ed4292bec2b53d01396d5';
 
 /// Manages camera frame streaming, throttling, ML Kit inference, and FPS
 /// reporting for the `/pose` preview screen.

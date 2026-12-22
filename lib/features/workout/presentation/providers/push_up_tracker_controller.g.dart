@@ -78,18 +78,18 @@ abstract class _$SelectedExercise extends $Notifier<WorkoutExercise> {
   }
 }
 
-/// Connects live [PoseDetectionResult] frames to [PosePostureHelper],
-/// [AngleSmoother], and [PushUpRepCounter] for real-time push-up rep counting.
+/// Connects live [PoseDetectionResult] frames to [PushUpFormChecker],
+/// [PushUpSetupFlow], [AdaptiveAngleSmoother], and [PushUpRepCounter].
 
 @ProviderFor(PushUpTrackerController)
 final pushUpTrackerControllerProvider = PushUpTrackerControllerProvider._();
 
-/// Connects live [PoseDetectionResult] frames to [PosePostureHelper],
-/// [AngleSmoother], and [PushUpRepCounter] for real-time push-up rep counting.
+/// Connects live [PoseDetectionResult] frames to [PushUpFormChecker],
+/// [PushUpSetupFlow], [AdaptiveAngleSmoother], and [PushUpRepCounter].
 final class PushUpTrackerControllerProvider
     extends $NotifierProvider<PushUpTrackerController, PushUpSnapshot> {
-  /// Connects live [PoseDetectionResult] frames to [PosePostureHelper],
-  /// [AngleSmoother], and [PushUpRepCounter] for real-time push-up rep counting.
+  /// Connects live [PoseDetectionResult] frames to [PushUpFormChecker],
+  /// [PushUpSetupFlow], [AdaptiveAngleSmoother], and [PushUpRepCounter].
   PushUpTrackerControllerProvider._()
     : super(
         from: null,
@@ -118,10 +118,10 @@ final class PushUpTrackerControllerProvider
 }
 
 String _$pushUpTrackerControllerHash() =>
-    r'e64ee124b235585c8130ec78793094f3248b4b74';
+    r'5a630cd434512070a587e1affe2c4bcdc77e1180';
 
-/// Connects live [PoseDetectionResult] frames to [PosePostureHelper],
-/// [AngleSmoother], and [PushUpRepCounter] for real-time push-up rep counting.
+/// Connects live [PoseDetectionResult] frames to [PushUpFormChecker],
+/// [PushUpSetupFlow], [AdaptiveAngleSmoother], and [PushUpRepCounter].
 
 abstract class _$PushUpTrackerController extends $Notifier<PushUpSnapshot> {
   PushUpSnapshot build();

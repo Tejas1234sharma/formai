@@ -20,21 +20,27 @@ enum ExerciseDifficulty {
 /// and makes adding future exercises (or syncing from Supabase) simple.
 class ExerciseInfo {
   const ExerciseInfo({
+    required this.id,
     required this.exercise,
     required this.name,
     required this.tagline,
+    required this.description,
     required this.targetMuscles,
     required this.difficulty,
     required this.estimatedCaloriesPerMinute,
     required this.steps,
     required this.commonMistakes,
     required this.formChecks,
+    required this.trackedJoints,
+    required this.thresholdText,
     required this.cameraTip,
   });
 
+  final String id;
   final WorkoutExercise exercise;
   final String name;
   final String tagline;
+  final String description;
   final List<String> targetMuscles;
   final ExerciseDifficulty difficulty;
   final int estimatedCaloriesPerMinute;
@@ -44,6 +50,12 @@ class ExerciseInfo {
   /// Form checks matching what FormAI validates with the camera.
   final List<String> formChecks;
 
-  /// Short guidance for placing the phone before starting.
+  /// Human-readable summary of joints tracked by the camera.
+  final String trackedJoints;
+
+  /// Exact depth/alignment threshold summary matching detector logic.
+  final String thresholdText;
+
+  /// Guidance for placing the phone (side-view, distance/height, portrait).
   final String cameraTip;
 }

@@ -5,6 +5,7 @@ import 'package:form_ai/features/history/presentation/providers/history_provider
 import 'package:form_ai/features/pose/domain/entities/camera_permission_state.dart';
 import 'package:form_ai/features/pose/presentation/providers/camera_preview_controller.dart';
 import 'package:form_ai/features/pose/presentation/providers/pose_detection_controller.dart';
+import 'package:form_ai/features/schedule/presentation/providers/schedule_providers.dart';
 import 'package:form_ai/features/workout/domain/entities/workout_exercise.dart';
 import 'package:form_ai/features/workout/presentation/providers/push_up_tracker_controller.dart';
 import 'package:form_ai/features/workout/presentation/providers/voice_coaching_controller.dart';
@@ -14,6 +15,7 @@ import '../features/pose/camera_preview_controller_test.dart';
 import '../features/pose/pose_detection_controller_test.dart';
 import '../features/workout/voice_coaching_policy_test.dart';
 import 'history_screen_test.dart';
+import 'schedule_screen_test.dart';
 
 void main() {
   Widget buildTestApp(ProviderContainer container) {
@@ -39,6 +41,8 @@ void main() {
         workoutHistoryRepositoryProvider.overrideWithValue(
           FakeWorkoutHistoryRepository(),
         ),
+        scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository()),
+        reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
       ],
     );
   }
@@ -53,19 +57,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Squat'), findsOneWidget);
-    expect(find.text('Push-up'), findsOneWidget);
-    expect(find.text('Plank'), findsOneWidget);
-
     expect(find.textContaining('Quads'), findsOneWidget);
-    expect(find.textContaining('Chest'), findsOneWidget);
-    expect(find.textContaining('Abs'), findsOneWidget);
-
-    expect(find.text('Beginner'), findsNWidgets(2));
-    expect(find.text('Intermediate'), findsOneWidget);
-
     expect(find.text('~8 kcal/min'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Squat'),
+          matching: find.byType(Card),
+        ),
+        matching: find.text('Beginner'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.scrollUntilVisible(find.text('Push-up'), 200);
+    expect(find.text('Push-up'), findsOneWidget);
+    expect(find.textContaining('Chest'), findsOneWidget);
+    expect(find.text('Intermediate'), findsOneWidget);
     expect(find.text('~7 kcal/min'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Plank'), 200);
+    expect(find.text('Plank'), findsOneWidget);
+    expect(find.textContaining('Abs'), findsOneWidget);
     expect(find.text('~5 kcal/min'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Plank'),
+          matching: find.byType(Card),
+        ),
+        matching: find.text('Beginner'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
@@ -87,6 +111,13 @@ void main() {
 
       await tester.scrollUntilVisible(find.text('What FormAI checks'), 200);
       expect(find.text('What FormAI checks'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Camera Setup & Thresholds'),
+        200,
+      );
+      expect(find.textContaining('Bottom elbow < 90°'), findsOneWidget);
+      expect(find.textContaining('portrait mode'), findsOneWidget);
       expect(find.text('Start with Camera'), findsOneWidget);
 
       await tester.tap(find.text('Start with Camera'));

@@ -11,6 +11,9 @@ abstract final class AppRoutes {
   static const String exerciseDetailPath = ':exercise';
   static const String exerciseDetailName = 'exerciseDetail';
 
+  static const String schedulePath = 'schedule';
+  static const String scheduleName = 'schedule';
+
   static const String historyPath = '/history';
   static const String historyName = 'history';
 
