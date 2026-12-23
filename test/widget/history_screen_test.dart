@@ -144,7 +144,8 @@ void main() {
             .data,
         '35',
       );
-      expect(find.byType(BarChart), findsOneWidget);
+      expect(find.text('Last 7 days'), findsOneWidget);
+      expect(find.byType(BarChart), findsWidgets);
       expect(find.text('Calories this week'), findsOneWidget);
       expect(
         tester
@@ -154,13 +155,15 @@ void main() {
       );
       expect(find.byKey(const ValueKey('streak-badge')), findsOneWidget);
 
-      await tester.ensureVisible(
+      await tester.scrollUntilVisible(
         find.byKey(const ValueKey('history-monthly-chart')),
+        200,
       );
       expect(find.text('Last 4 weeks'), findsOneWidget);
 
-      await tester.ensureVisible(
+      await tester.scrollUntilVisible(
         find.byKey(const ValueKey('history-personal-bests')),
+        200,
       );
       expect(find.text('Personal Bests'), findsOneWidget);
       expect(
@@ -215,8 +218,11 @@ void main() {
     await tester.pumpWidget(buildApp(repo));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Squat'), 200);
+    await tester.pumpAndSettle();
     expect(find.text('Squat'), findsOneWidget);
 
+    await tester.ensureVisible(find.byTooltip('Delete session'));
     await tester.tap(find.byTooltip('Delete session'));
     await tester.pumpAndSettle();
 

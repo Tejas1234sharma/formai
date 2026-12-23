@@ -51,7 +51,6 @@ class PushUpTrackerController extends _$PushUpTrackerController {
     lowDeltaDegrees: 8.0,
     highDeltaDegrees: 25.0,
   );
-  String? _lastActiveSide;
 
   @override
   PushUpSnapshot build() {
@@ -59,7 +58,6 @@ class PushUpTrackerController extends _$PushUpTrackerController {
     _setupFlow.reset();
     _counter.reset();
     _smoother.reset();
-    _lastActiveSide = null;
     return PushUpSnapshot(
       repCount: 0,
       phase: PushUpPhase.up,
@@ -96,7 +94,6 @@ class PushUpTrackerController extends _$PushUpTrackerController {
       pose,
       minConfidence: _armMinConfidence,
     );
-    _lastActiveSide = arm.side;
 
     final alignment = _extractBestAlignment(pose);
     final baseMetrics = PushUpDebugMetrics(
@@ -171,7 +168,6 @@ class PushUpTrackerController extends _$PushUpTrackerController {
     _setupFlow.reset();
     _smoother.reset();
     _counter.reset();
-    _lastActiveSide = null;
     state = PushUpSnapshot(
       repCount: 0,
       phase: PushUpPhase.up,
