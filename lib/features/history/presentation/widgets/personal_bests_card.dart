@@ -5,9 +5,14 @@ import '../../domain/entities/history_summary.dart';
 
 /// Displays best single-session records across Squat, Push-up, and Plank.
 class PersonalBestsCard extends StatelessWidget {
-  const PersonalBestsCard({required this.bests, super.key});
+  const PersonalBestsCard({
+    required this.bests,
+    this.emptyHint,
+    super.key,
+  });
 
   final PersonalBests bests;
+  final String? emptyHint;
 
   String _formatPlank(int totalSeconds) {
     if (totalSeconds <= 0) return '-';
@@ -20,6 +25,11 @@ class PersonalBestsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+
+    final isEmpty =
+        bests.maxSquats == 0 &&
+        bests.maxPushUps == 0 &&
+        bests.longestPlankSeconds == 0;
 
     return Card(
       key: const ValueKey('history-personal-bests'),
@@ -72,6 +82,10 @@ class PersonalBestsCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (isEmpty && emptyHint != null) ...[
+              const SizedBox(height: 12),
+              Text(emptyHint!, style: theme.textTheme.bodySmall),
+            ],
           ],
         ),
       ),

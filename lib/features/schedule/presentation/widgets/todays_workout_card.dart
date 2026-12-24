@@ -62,7 +62,11 @@ class TodaysWorkoutCard extends ConsumerWidget {
               FilledButton.tonal(
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 44),
-                  shape: const StadiumBorder(),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.buttonRadius,
+                    ),
+                  ),
                 ),
                 onPressed: () => showDayScheduleEditSheet(
                   context,
@@ -105,6 +109,11 @@ class TodaysWorkoutCard extends ConsumerWidget {
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Take it easy and recover today.',
+                      style: theme.textTheme.bodySmall,
                     ),
                   ],
                 ),
@@ -217,7 +226,11 @@ class TodaysWorkoutCard extends ConsumerWidget {
                 FilledButton(
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 44),
-                    shape: const StadiumBorder(),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.buttonRadius,
+                      ),
+                    ),
                   ),
                   onPressed: () {
                     ref

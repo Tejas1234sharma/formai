@@ -54,6 +54,9 @@ class HistorySummary {
     required this.totalPlankSeconds,
     required this.weeklyCounts,
     required this.groupedByDay,
+    this.weeklyWorkoutsCount = 0,
+    this.weeklyActiveSeconds = 0,
+    this.weeklyReps = 0,
     this.weeklyCalories,
     this.hasEstimatedWeeklyCalories = false,
     this.monthlyWeeklyCounts = const [],
@@ -68,6 +71,22 @@ class HistorySummary {
   final int totalWorkouts;
   final int totalReps;
   final int totalPlankSeconds;
+
+  /// Number of completed sessions in the last 7 days (ending today).
+  final int weeklyWorkoutsCount;
+
+  /// Total active workout seconds in the last 7 days (ending today).
+  final int weeklyActiveSeconds;
+
+  /// Total completed reps in the last 7 days (ending today).
+  final int weeklyReps;
+
+  /// Whole active minutes in the last 7 days (rounded down, min 1 when > 0s).
+  int get weeklyActiveMinutes {
+    if (weeklyActiveSeconds <= 0) return 0;
+    final mins = weeklyActiveSeconds ~/ 60;
+    return mins > 0 ? mins : 1;
+  }
 
   /// Sum of recorded calories over the last 7 days, or `null` if none recorded.
   final double? weeklyCalories;
@@ -101,6 +120,9 @@ class HistorySummary {
 
     var totalReps = 0;
     var totalPlankSeconds = 0;
+    var weeklyWorkoutsCount = 0;
+    var weeklyActiveSeconds = 0;
+    var weeklyReps = 0;
     var maxSquats = 0;
     var maxPushUps = 0;
     var longestPlankSeconds = 0;
@@ -133,12 +155,21 @@ class HistorySummary {
       groupsMap.putIfAbsent(dayKey, () => []).add(session);
 
       final inLastSevenDays = !dayKey.isBefore(weekStart) && !dayKey.isAfter(today);
-      final kcal = session.caloriesBurned;
-      if (inLastSevenDays && kcal != null) {
-        weeklyCaloriesSum += kcal;
-        hasWeeklyCalories = true;
-        if (session.caloriesEstimated) {
-          hasEstimatedWeeklyCalories = true;
+      if (inLastSevenDays) {
+        weeklyWorkoutsCount++;
+        weeklyReps += session.reps;
+        final activeSec = session.sessionDuration.inSeconds > 0
+            ? session.sessionDuration.inSeconds
+            : session.plankDuration.inSeconds;
+        weeklyActiveSeconds += activeSec;
+
+        final kcal = session.caloriesBurned;
+        if (kcal != null) {
+          weeklyCaloriesSum += kcal;
+          hasWeeklyCalories = true;
+          if (session.caloriesEstimated) {
+            hasEstimatedWeeklyCalories = true;
+          }
         }
       }
     }
@@ -182,6 +213,9 @@ class HistorySummary {
       totalWorkouts: sessions.length,
       totalReps: totalReps,
       totalPlankSeconds: totalPlankSeconds,
+      weeklyWorkoutsCount: weeklyWorkoutsCount,
+      weeklyActiveSeconds: weeklyActiveSeconds,
+      weeklyReps: weeklyReps,
       weeklyCalories: hasWeeklyCalories ? weeklyCaloriesSum : null,
       hasEstimatedWeeklyCalories: hasEstimatedWeeklyCalories,
       weeklyCounts: List.unmodifiable(weeklyCounts),

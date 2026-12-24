@@ -29,9 +29,11 @@ void main() {
       user: const AuthUser(id: 'u-1', email: 'tejas@example.com'),
     );
     final historyRepo = FakeWorkoutHistoryRepository();
+    final profileRepo = FakeProfileRepository();
     final scheduleRepo = FakeScheduleRepository();
     addTearDown(authRepo.dispose);
     addTearDown(historyRepo.dispose);
+    addTearDown(profileRepo.dispose);
     addTearDown(scheduleRepo.dispose);
 
     await tester.pumpWidget(
@@ -39,6 +41,7 @@ void main() {
         overrides: [
           authRepositoryProvider.overrideWithValue(authRepo),
           workoutHistoryRepositoryProvider.overrideWithValue(historyRepo),
+          profileRepositoryProvider.overrideWithValue(profileRepo),
           scheduleRepositoryProvider.overrideWithValue(scheduleRepo),
           reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
         ],
@@ -52,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Continue with Google'), findsNothing);
-    expect(find.text('Exercise Library'), findsOneWidget);
+    expect(find.text('Activity'), findsOneWidget);
   });
 
   testWidgets('Profile theme selector defaults to Light and persists switches', (

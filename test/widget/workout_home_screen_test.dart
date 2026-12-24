@@ -7,6 +7,7 @@ import 'package:form_ai/features/history/presentation/providers/history_provider
 import 'package:form_ai/features/pose/domain/entities/camera_permission_state.dart';
 import 'package:form_ai/features/pose/presentation/providers/camera_preview_controller.dart';
 import 'package:form_ai/features/pose/presentation/providers/pose_detection_controller.dart';
+import 'package:form_ai/features/profile/presentation/providers/profile_providers.dart';
 import 'package:form_ai/features/schedule/presentation/providers/schedule_providers.dart';
 import 'package:form_ai/features/workout/domain/entities/workout_exercise.dart';
 import 'package:form_ai/features/workout/presentation/providers/push_up_tracker_controller.dart';
@@ -18,6 +19,7 @@ import '../features/pose/pose_detection_controller_test.dart';
 import '../features/workout/voice_coaching_policy_test.dart';
 import 'auth_and_profile_sync_test.dart';
 import 'history_screen_test.dart';
+import 'profile_screen_test.dart';
 import 'schedule_screen_test.dart';
 
 void main() {
@@ -45,6 +47,7 @@ void main() {
         workoutHistoryRepositoryProvider.overrideWithValue(
           FakeWorkoutHistoryRepository(),
         ),
+        profileRepositoryProvider.overrideWithValue(FakeProfileRepository()),
         scheduleRepositoryProvider.overrideWithValue(FakeScheduleRepository()),
         reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
       ],
@@ -53,9 +56,14 @@ void main() {
     return container;
   }
 
-  Future<void> pumpToHome(WidgetTester tester, ProviderContainer container) async {
+  Future<void> pumpToWorkouts(
+    WidgetTester tester,
+    ProviderContainer container,
+  ) async {
     await tester.pumpWidget(buildTestApp(container));
     await tester.pump(SplashScreen.displayDuration);
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Workouts'));
     await tester.pumpAndSettle();
   }
 
@@ -65,7 +73,7 @@ void main() {
     final container = createContainer();
     addTearDown(container.dispose);
 
-    await pumpToHome(tester, container);
+    await pumpToWorkouts(tester, container);
 
     expect(find.text('Squat'), findsOneWidget);
     expect(find.textContaining('Quads'), findsOneWidget);
@@ -109,9 +117,9 @@ void main() {
       final container = createContainer();
       addTearDown(container.dispose);
 
-      await pumpToHome(tester, container);
+      await pumpToWorkouts(tester, container);
 
-      await tester.drag(find.byType(ListView), const Offset(0, -250));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -250));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Push-up'));
       await tester.pumpAndSettle();
@@ -146,9 +154,13 @@ void main() {
       final container = createContainer();
       addTearDown(container.dispose);
 
-      await pumpToHome(tester, container);
+      await pumpToWorkouts(tester, container);
 
-      await tester.scrollUntilVisible(find.text('Plank'), 200);
+      await tester.scrollUntilVisible(
+        find.text('Plank'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.tap(find.text('Plank'));
       await tester.pumpAndSettle();
 

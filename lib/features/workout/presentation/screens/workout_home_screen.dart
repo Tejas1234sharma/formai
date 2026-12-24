@@ -4,102 +4,175 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../history/domain/entities/history_summary.dart';
 import '../../../history/presentation/providers/history_providers.dart';
+import '../../../history/presentation/widgets/personal_bests_card.dart';
 import '../../../history/presentation/widgets/streak_badge.dart';
+import '../../../history/presentation/widgets/weekly_workouts_chart.dart';
+import '../../../profile/presentation/providers/profile_providers.dart';
+import '../../../profile/presentation/providers/weekly_goal_provider.dart';
 import '../../../schedule/presentation/widgets/todays_workout_card.dart';
-import '../providers/exercise_catalog_provider.dart';
-import '../widgets/exercise_card.dart';
+import '../widgets/activity_ring_card.dart';
+import '../widgets/quick_start_row.dart';
 
-/// Home tab displaying streak, today's plan, coaching intro, and exercises.
+/// Kinetiq V2 Home Dashboard tab.
 class WorkoutHomeScreen extends ConsumerWidget {
   const WorkoutHomeScreen({super.key});
 
+  static String greetingFor(DateTime now) {
+    final hour = now.hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  static List<DailyWorkoutCount> _emptyWeeklyCounts(DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    return [
+      for (var offset = 6; offset >= 0; offset--)
+        DailyWorkoutCount(
+          date: DateTime(today.year, today.month, today.day - offset),
+          count: 0,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final exercises = ref.watch(exerciseCatalogProvider);
-    final streak = ref.watch(streakSummaryProvider);
+    final summaryAsync = ref.watch(historySummaryProvider);
+    final profileAsync = ref.watch(userProfileProvider);
+    final weeklyGoal = ref.watch(weeklyGoalControllerProvider);
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+
+    final now = DateTime.now();
+    final rawName = profileAsync.value?.name.trim() ?? '';
+    final displayName = rawName.isEmpty ? 'Athlete' : rawName;
+
+    final summary = summaryAsync.value;
+    final streakCount = summary?.streak.currentStreak ?? 0;
+    final isEmptyHistory = (summary?.totalWorkouts ?? 0) == 0;
+    final weeklyCounts = summary?.weeklyCounts ?? _emptyWeeklyCounts(now);
+    final bests =
+        summary?.personalBests ??
+        const PersonalBests(
+          maxSquats: 0,
+          maxPushUps: 0,
+          longestPlankSeconds: 0,
+        );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kinetiq'),
-        actions: [
-          Center(child: StreakBadge(streakDays: streak.currentStreak)),
-          const SizedBox(width: 4),
-          IconButton(
-            tooltip: 'Weekly schedule',
-            onPressed: () => context.pushNamed(AppRoutes.scheduleName),
-            icon: const Icon(Icons.calendar_month_outlined),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenHorizontal,
+            AppSpacing.s24,
+            AppSpacing.screenHorizontal,
+            AppSpacing.s32,
           ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenHorizontal,
-          AppSpacing.s16,
-          AppSpacing.screenHorizontal,
-          AppSpacing.s32,
-        ),
-        children: [
-          const TodaysWorkoutCard(),
-          const SizedBox(height: AppSpacing.s16),
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.cardPadding),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-            ),
-            child: Row(
+          children: [
+            // 1. Header: greeting + user name + streak badge + schedule icon
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.videocam_outlined,
-                  size: 26,
-                  color: AppColors.accent,
-                ),
-                const SizedBox(width: AppSpacing.s16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'AI Form Coaching',
-                        style: theme.textTheme.titleMedium,
+                        greetingFor(now),
+                        key: const ValueKey('home-greeting'),
+                        style: theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'On-device tracking with live posture feedback and voice cues.',
-                        style: theme.textTheme.bodySmall,
+                        displayName,
+                        key: const ValueKey('home-user-name'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.headlineLarge,
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
+                StreakBadge(streakDays: streakCount),
+                const SizedBox(width: 4),
+                IconButton(
+                  tooltip: 'Weekly schedule',
+                  onPressed: () => context.pushNamed(AppRoutes.scheduleName),
+                  icon: const Icon(Icons.calendar_month_outlined),
+                ),
               ],
             ),
-          ),
-          const SizedBox(height: AppSpacing.s32),
-          Text(
-            'Exercise Library',
-            style: theme.textTheme.titleLarge,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'Tap any movement to review form cues',
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: AppSpacing.s16),
-          for (final info in exercises) ...[
-            ExerciseCard(
-              info: info,
-              onTap: () => context.pushNamed(
-                AppRoutes.exerciseDetailName,
-                pathParameters: {'exercise': info.exercise.name},
-              ),
+            const SizedBox(height: AppSpacing.s24),
+
+            // 2. Activity Ring Card
+            _SectionHeader(
+              title: 'Activity',
+              subtitle: 'Your weekly workout goal and stats',
             ),
-            const SizedBox(height: AppSpacing.s16),
+            const SizedBox(height: 12),
+            ActivityRingCard(
+              workoutsDone: summary?.weeklyWorkoutsCount ?? 0,
+              weeklyGoal: weeklyGoal,
+              weeklyCalories: summary?.weeklyCalories,
+              hasEstimatedCalories:
+                  summary?.hasEstimatedWeeklyCalories ?? false,
+              weeklyActiveMinutes: summary?.weeklyActiveMinutes ?? 0,
+              weeklyReps: summary?.weeklyReps ?? 0,
+              isEmptyHistory: isEmptyHistory,
+            ),
+            const SizedBox(height: AppSpacing.s24),
+
+            // 3. Today's Workout Card (from schedule)
+            const TodaysWorkoutCard(),
+            const SizedBox(height: AppSpacing.s24),
+
+            // 4. Quick Start horizontal chips
+            const _SectionHeader(
+              title: 'Quick Start',
+              subtitle: 'Open camera straight into an exercise',
+            ),
+            const SizedBox(height: 12),
+            const QuickStartRow(),
+            const SizedBox(height: AppSpacing.s24),
+
+            // 5. Minimal Weekly Chart
+            WeeklyWorkoutsChart(
+              weeklyCounts: weeklyCounts,
+              emptyHint: 'Complete your first workout to light up the week.',
+            ),
+            const SizedBox(height: AppSpacing.s24),
+
+            // 6. Personal Bests
+            PersonalBestsCard(
+              bests: bests,
+              emptyHint: 'Log a session to set your personal bests.',
+            ),
           ],
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: theme.textTheme.titleLarge),
+        const SizedBox(height: 2),
+        Text(subtitle, style: theme.textTheme.bodySmall),
+      ],
     );
   }
 }

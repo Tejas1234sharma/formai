@@ -8,15 +8,15 @@ part of 'theme_mode_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Persists and exposes the user's chosen [ThemeMode] (defaults to Dark).
+/// Persists and exposes the user's chosen [ThemeMode] (defaults to Light).
 
 @ProviderFor(ThemeModeController)
 final themeModeControllerProvider = ThemeModeControllerProvider._();
 
-/// Persists and exposes the user's chosen [ThemeMode] (defaults to Dark).
+/// Persists and exposes the user's chosen [ThemeMode] (defaults to Light).
 final class ThemeModeControllerProvider
     extends $NotifierProvider<ThemeModeController, ThemeMode> {
-  /// Persists and exposes the user's chosen [ThemeMode] (defaults to Dark).
+  /// Persists and exposes the user's chosen [ThemeMode] (defaults to Light).
   ThemeModeControllerProvider._()
     : super(
         from: null,
@@ -45,9 +45,9 @@ final class ThemeModeControllerProvider
 }
 
 String _$themeModeControllerHash() =>
-    r'2bee91f118d2372b525ea235aca6adf42999515e';
+    r'e0718121b8918ef6f659fd2cc4e2bdfc12f176e9';
 
-/// Persists and exposes the user's chosen [ThemeMode] (defaults to Dark).
+/// Persists and exposes the user's chosen [ThemeMode] (defaults to Light).
 
 abstract class _$ThemeModeController extends $Notifier<ThemeMode> {
   ThemeMode build();

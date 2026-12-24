@@ -10,6 +10,7 @@ import '../../domain/entities/user_profile.dart';
 import '../../domain/usecases/bmi_calculator.dart';
 import '../../domain/usecases/profile_validator.dart';
 import '../providers/profile_providers.dart';
+import '../providers/weekly_goal_provider.dart';
 import '../widgets/bmi_card.dart';
 
 /// Offline user profile editor with validation and live BMI calculation.
@@ -114,6 +115,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(userProfileProvider);
     final streak = ref.watch(streakSummaryProvider);
+    final weeklyGoal = ref.watch(weeklyGoalControllerProvider);
     final themeMode = ref.watch(themeModeControllerProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -208,6 +210,66 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                       .setThemeMode(selection.first);
                                 },
                               ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
+                    Card(
+                      key: const ValueKey('profile-weekly-goal-card'),
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.cardPadding),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Weekly goal',
+                                    style: theme.textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    'Workouts target for your Home ring',
+                                    style: theme.textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              key: const ValueKey('profile-goal-decrease'),
+                              tooltip: 'Decrease weekly goal',
+                              onPressed: weeklyGoal <= kMinWeeklyWorkoutGoal
+                                  ? null
+                                  : () => ref
+                                        .read(
+                                          weeklyGoalControllerProvider.notifier,
+                                        )
+                                        .setGoal(weeklyGoal - 1),
+                              icon: const Icon(Icons.remove_circle_outline),
+                            ),
+                            Text(
+                              '$weeklyGoal',
+                              key: const ValueKey('profile-weekly-goal-value'),
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              key: const ValueKey('profile-goal-increase'),
+                              tooltip: 'Increase weekly goal',
+                              onPressed: weeklyGoal >= kMaxWeeklyWorkoutGoal
+                                  ? null
+                                  : () => ref
+                                        .read(
+                                          weeklyGoalControllerProvider.notifier,
+                                        )
+                                        .setGoal(weeklyGoal + 1),
+                              icon: const Icon(Icons.add_circle_outline),
                             ),
                           ],
                         ),
