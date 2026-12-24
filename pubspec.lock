@@ -528,14 +528,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_tts:
-    dependency: "direct main"
-    description:
-      name: flutter_tts
-      sha256: ce5eb209b40e95f2f4a1397116c87ab2fcdff32257d04ed7a764e75894c03775
-      url: "https://pub.dev"
-    source: hosted
-    version: "4.2.5"
   flutter_web_plugins:
     dependency: transitive
     description: flutter
@@ -1186,6 +1178,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.10.2"
+  speak:
+    dependency: "direct main"
+    description:
+      name: speak
+      sha256: "7c4494beeb546efd7803a1de6cabd4757e3094473ab6e79ec9fe03f62410fb59"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.5"
   sqlcipher_flutter_libs:
     dependency: transitive
     description:

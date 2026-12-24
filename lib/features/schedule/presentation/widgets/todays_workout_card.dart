@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../workout/presentation/providers/push_up_tracker_controller.dart';
 import '../../../workout/presentation/widgets/exercise_visuals.dart';
 import '../../domain/entities/scheduled_workout.dart';
@@ -59,20 +60,23 @@ class TodaysWorkoutCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              FilledButton.tonal(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 44),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppSpacing.buttonRadius,
+              PressScale(
+                pressedScale: 0.97,
+                child: FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.buttonRadius,
+                      ),
                     ),
                   ),
+                  onPressed: () => showDayScheduleEditSheet(
+                    context,
+                    weekday: today.weekday,
+                  ),
+                  child: const Text('Plan Today'),
                 ),
-                onPressed: () => showDayScheduleEditSheet(
-                  context,
-                  weekday: today.weekday,
-                ),
-                child: const Text('Plan Today'),
               ),
             ],
           ),
@@ -223,22 +227,25 @@ class TodaysWorkoutCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 44),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        AppSpacing.buttonRadius,
+                PressScale(
+                  pressedScale: 0.97,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.buttonRadius,
+                        ),
                       ),
                     ),
+                    onPressed: () {
+                      ref
+                          .read(selectedExerciseProvider.notifier)
+                          .select(exercise);
+                      context.pushNamed(AppRoutes.poseName);
+                    },
+                    child: const Text('Start'),
                   ),
-                  onPressed: () {
-                    ref
-                        .read(selectedExerciseProvider.notifier)
-                        .select(exercise);
-                    context.pushNamed(AppRoutes.poseName);
-                  },
-                  child: const Text('Start'),
                 ),
               ],
             ),

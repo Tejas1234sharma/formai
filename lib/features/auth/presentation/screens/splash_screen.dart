@@ -5,15 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/form_ai_logo.dart';
+import '../../../../core/widgets/motion.dart';
 import '../providers/auth_providers.dart';
 
-/// Clean minimalist animated intro splash screen shown at app launch.
+/// Clean minimalist intro splash screen whose logo and wordmark morph smoothly
+/// into the Login screen via a shared [Hero] transition (or fade gracefully
+/// into Home for signed-in / guest users).
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
-  /// Visible duration before routing to Home (signed in) or Login.
+  /// Visible duration before morphing to Login or fading to Home.
   static const Duration displayDuration = Duration(milliseconds: 1500);
 
   @override
@@ -23,8 +24,10 @@ class SplashScreen extends ConsumerStatefulWidget {
 class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _fadeAnimation;
-  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _logoFade;
+  late final Animation<double> _logoScale;
+  late final Animation<double> _textFade;
+  late final Animation<double> _textSlide;
   Timer? _navTimer;
 
   @override
@@ -32,14 +35,27 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 760),
     );
-    _fadeAnimation = CurvedAnimation(
+    _logoFade = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOut,
+      curve: const Interval(0.0, 0.58, curve: KinetiqMotion.curve),
     );
-    _scaleAnimation = Tween<double>(begin: 0.9, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
+    _logoScale = Tween<double>(begin: 0.94, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.65, curve: KinetiqMotion.curve),
+      ),
+    );
+    _textFade = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.28, 1.0, curve: KinetiqMotion.curve),
+    );
+    _textSlide = Tween<double>(begin: 10.0, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.28, 1.0, curve: KinetiqMotion.curve),
+      ),
     );
     unawaited(_controller.forward());
 
@@ -66,33 +82,24 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final displaySize = Theme.of(context).textTheme.displayLarge?.fontSize ?? 40;
 
     return Scaffold(
       body: Center(
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: ScaleTransition(
-            scale: _scaleAnimation,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const FormAiLogo(size: 164),
-                const SizedBox(height: AppSpacing.s24),
-                Text('Kinetiq', style: theme.textTheme.displayLarge),
-                const SizedBox(height: AppSpacing.s8),
-                Text(
-                  'Move Smart. Train Right.',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -0.1,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            return Transform.scale(
+              scale: _logoScale.value,
+              child: KinetiqBrandLockup(
+                logoSize: 164,
+                titleFontSize: displaySize,
+                logoOpacity: _logoFade.value,
+                textOpacity: _textFade.value,
+                textOffsetY: _textSlide.value,
+              ),
+            );
+          },
         ),
       ),
     );

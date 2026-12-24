@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/form_ai_logo.dart';
 import '../../../../core/widgets/gradient_button.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/usecases/auth_validator.dart';
 import '../providers/auth_providers.dart';
@@ -28,11 +28,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   final _passwordController = TextEditingController();
 
   late final AnimationController _entryController;
-  late final Animation<double> _logoFade;
-  late final Animation<Offset> _logoSlide;
-  late final Animation<double> _headerFade;
-  late final Animation<double> _formFade;
-  late final Animation<Offset> _formSlide;
+  late final Animation<double> _socialFade;
+  late final Animation<Offset> _socialSlide;
+  late final Animation<double> _tabsFade;
+  late final Animation<Offset> _tabsSlide;
+  late final Animation<double> _fieldsFade;
+  late final Animation<Offset> _fieldsSlide;
+  late final Animation<double> _actionsFade;
+  late final Animation<Offset> _actionsSlide;
 
   bool _isSignUp = false;
   bool _obscurePassword = true;
@@ -44,38 +47,30 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     super.initState();
     _entryController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 520),
     );
-    _logoFade = CurvedAnimation(
+    Animation<double> fade(double start, double end) => CurvedAnimation(
       parent: _entryController,
-      curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+      curve: Interval(start, end, curve: KinetiqMotion.curve),
     );
-    _logoSlide = Tween<Offset>(
+    Animation<Offset> slide(double start, double end) => Tween<Offset>(
       begin: const Offset(0, 0.08),
       end: Offset.zero,
     ).animate(
       CurvedAnimation(
         parent: _entryController,
-        curve: const Interval(0.0, 0.45, curve: Curves.easeOutCubic),
+        curve: Interval(start, end, curve: KinetiqMotion.curve),
       ),
     );
-    _headerFade = CurvedAnimation(
-      parent: _entryController,
-      curve: const Interval(0.18, 0.65, curve: Curves.easeOut),
-    );
-    _formFade = CurvedAnimation(
-      parent: _entryController,
-      curve: const Interval(0.32, 1.0, curve: Curves.easeOut),
-    );
-    _formSlide = Tween<Offset>(
-      begin: const Offset(0, 0.05),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _entryController,
-        curve: const Interval(0.32, 1.0, curve: Curves.easeOutCubic),
-      ),
-    );
+
+    _socialFade = fade(0.18, 0.62);
+    _socialSlide = slide(0.18, 0.62);
+    _tabsFade = fade(0.28, 0.72);
+    _tabsSlide = slide(0.28, 0.72);
+    _fieldsFade = fade(0.38, 0.86);
+    _fieldsSlide = slide(0.38, 0.86);
+    _actionsFade = fade(0.50, 1.0);
+    _actionsSlide = slide(0.50, 1.0);
     unawaited(_entryController.forward());
   }
 
@@ -189,51 +184,32 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: AppSpacing.s16),
-                FadeTransition(
-                  opacity: _logoFade,
-                  child: SlideTransition(
-                    position: _logoSlide,
-                    child: const Center(child: FormAiLogo(size: 132)),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.s24),
-                FadeTransition(
-                  opacity: _headerFade,
-                  child: Column(
-                    children: [
-                      Text(
-                        'Kinetiq',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.displayLarge?.copyWith(
-                          fontSize: 44,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1.5,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.s8),
-                      Text(
-                        'Move Smart. Train Right.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                const Center(
+                  child: KinetiqBrandLockup(
+                    logoSize: 132,
+                    titleFontSize: 44,
+                    titleLetterSpacing: -1.5,
                   ),
                 ),
                 const SizedBox(height: 36),
                 FadeTransition(
-                  opacity: _formFade,
+                  opacity: _socialFade,
                   child: SlideTransition(
-                    position: _formSlide,
+                    position: _socialSlide,
+                    child: GoogleSignInButton(
+                      key: const ValueKey('auth-google-button'),
+                      onPressed: _isSubmitting ? null : _submitGoogle,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                FadeTransition(
+                  opacity: _tabsFade,
+                  child: SlideTransition(
+                    position: _tabsSlide,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        GoogleSignInButton(
-                          key: const ValueKey('auth-google-button'),
-                          onPressed: _isSubmitting ? null : _submitGoogle,
-                        ),
-                        const SizedBox(height: AppSpacing.s24),
                         Row(
                           children: [
                             const Expanded(child: Divider()),
@@ -276,7 +252,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                             ),
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.s24),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                FadeTransition(
+                  opacity: _fieldsFade,
+                  child: SlideTransition(
+                    position: _fieldsSlide,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                         TextFormField(
                           key: const ValueKey('auth-email-field'),
                           controller: _emailController,
@@ -330,7 +317,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                             ),
                           ),
                         ],
-                        const SizedBox(height: AppSpacing.s24),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.s24),
+                FadeTransition(
+                  opacity: _actionsFade,
+                  child: SlideTransition(
+                    position: _actionsSlide,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                         GradientButton(
                           key: const ValueKey('auth-submit-button'),
                           onPressed: _isSubmitting ? null : _submitEmail,

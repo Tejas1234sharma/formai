@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../data/datasources/flutter_tts_voice_coach.dart';
+import '../../data/datasources/speak_voice_coach.dart';
 import '../../domain/entities/plank_state.dart';
 import '../../domain/entities/push_up_state.dart';
 import '../../domain/entities/squat_state.dart';
@@ -15,7 +15,7 @@ part 'voice_coaching_controller.g.dart';
 /// Injectable [VoiceCoach] provider (override with a fake in tests).
 @riverpod
 VoiceCoach voiceCoach(Ref ref) {
-  return FlutterTtsVoiceCoach();
+  return SpeakVoiceCoach();
 }
 
 /// Manages voice coaching mute state (default unmuted) and enforces speaking

@@ -7,6 +7,9 @@ abstract final class AppRoutes {
   static const String loginPath = '/login';
   static const String loginName = 'login';
 
+  static const String loginCallbackPath = '/login-callback';
+  static const String loginCallbackName = 'loginCallback';
+
   // Main shell tabs
   static const String workoutPath = '/workout';
   static const String workoutName = 'workout';

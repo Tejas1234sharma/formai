@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../../workout/presentation/widgets/exercise_visuals.dart';
 import '../../domain/entities/scheduled_workout.dart';
 import '../providers/schedule_providers.dart';
@@ -117,100 +118,103 @@ class _DayScheduleCard extends StatelessWidget {
       iconFg = colorScheme.onPrimaryContainer;
     }
 
-    return Card(
-      key: ValueKey('schedule-day-$weekday'),
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-        side: isToday
-            ? BorderSide(color: colorScheme.onSurface, width: 1.5)
-            : BorderSide(color: colorScheme.outline, width: 1),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.cardPadding),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 48,
-                child: Column(
-                  children: [
-                    Text(
-                      dayShort,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: isToday
-                            ? colorScheme.primary
-                            : colorScheme.onSurfaceVariant,
+    return PressScale(
+      pressedScale: 0.98,
+      child: Card(
+        key: ValueKey('schedule-day-$weekday'),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+          side: isToday
+              ? BorderSide(color: colorScheme.onSurface, width: 1.5)
+              : BorderSide(color: colorScheme.outline, width: 1),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.cardPadding),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 48,
+                  child: Column(
+                    children: [
+                      Text(
+                        dayShort,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: isToday
+                              ? colorScheme.primary
+                              : colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
-                    if (isToday) ...[
-                      const SizedBox(height: 2),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 1,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.primary,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'Today',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onPrimary,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
+                      if (isToday) ...[
+                        const SizedBox(height: 2),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            'Today',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onPrimary,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              CircleAvatar(
-                backgroundColor: iconBg,
-                foregroundColor: iconFg,
-                child: Icon(icon, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                      semanticsLabel: '$dayFull $title',
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
+                const SizedBox(width: 10),
+                CircleAvatar(
+                  backgroundColor: iconBg,
+                  foregroundColor: iconFg,
+                  child: Icon(icon, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        subtitle,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
+                        semanticsLabel: '$dayFull $title',
                       ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              if (isCompleted)
-                Icon(
-                  Icons.check_circle,
-                  key: ValueKey('schedule-completed-$weekday'),
-                  color: colorScheme.primary,
-                )
-              else
-                Icon(
-                  Icons.chevron_right,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-            ],
+                if (isCompleted)
+                  Icon(
+                    Icons.check_circle,
+                    key: ValueKey('schedule-completed-$weekday'),
+                    color: colorScheme.primary,
+                  )
+                else
+                  Icon(
+                    Icons.chevron_right,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

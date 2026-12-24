@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 
-/// Smooth subtle fade + upward slide page transition for all platforms.
+/// Smooth subtle fade + right-to-left slide page transition for all platforms.
 class _FadeSlidePageTransitionsBuilder extends PageTransitionsBuilder {
   const _FadeSlidePageTransitionsBuilder();
 
@@ -24,7 +24,7 @@ class _FadeSlidePageTransitionsBuilder extends PageTransitionsBuilder {
       opacity: curved,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, 0.03),
+          begin: const Offset(0.06, 0),
           end: Offset.zero,
         ).animate(curved),
         child: child,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/motion.dart';
 import '../../domain/entities/workout_exercise.dart';
 
 /// Compact, dismissible tutorial banner shown near the top of `/pose` so users
@@ -103,6 +104,7 @@ Future<void> showPoseSetupTutorialSheet(
     showDragHandle: true,
     isScrollControlled: true,
     useSafeArea: true,
+    sheetAnimationStyle: KinetiqMotion.sheetAnimationStyle,
     builder: (context) => _PoseSetupSheetContent(exercise: exercise),
   );
 }

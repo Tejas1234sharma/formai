@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/motion.dart';
 import '../../domain/entities/scheduled_workout.dart';
 import '../providers/schedule_providers.dart';
 
@@ -15,6 +16,7 @@ Future<void> showDayScheduleEditSheet(
     showDragHandle: true,
     isScrollControlled: true,
     useSafeArea: true,
+    sheetAnimationStyle: KinetiqMotion.sheetAnimationStyle,
     builder: (context) =>
         _DayScheduleEditSheet(weekday: weekday, existing: existing),
   );

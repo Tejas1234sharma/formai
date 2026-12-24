@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/motion.dart';
 import '../../domain/entities/workout_exercise.dart';
 import '../providers/push_up_tracker_controller.dart';
 import 'exercise_visuals.dart';
@@ -38,7 +39,7 @@ class QuickStartRow extends ConsumerWidget {
   }
 }
 
-class _QuickStartChip extends StatefulWidget {
+class _QuickStartChip extends StatelessWidget {
   const _QuickStartChip({
     required this.exercise,
     required this.onTap,
@@ -49,53 +50,39 @@ class _QuickStartChip extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_QuickStartChip> createState() => _QuickStartChipState();
-}
-
-class _QuickStartChipState extends State<_QuickStartChip> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Listener(
-      onPointerDown: (_) => setState(() => _pressed = true),
-      onPointerUp: (_) => setState(() => _pressed = false),
-      onPointerCancel: (_) => setState(() => _pressed = false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.96 : 1.0,
-        duration: const Duration(milliseconds: 110),
-        curve: Curves.easeOut,
-        child: Material(
-          color: colorScheme.surfaceContainerLow,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
-            side: BorderSide(color: colorScheme.outline, width: 1),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: widget.onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    ExerciseVisuals.iconFor(widget.exercise),
-                    size: 19,
-                    color: colorScheme.onSurface,
+    return PressScale(
+      pressedScale: 0.97,
+      child: Material(
+        color: colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
+          side: BorderSide(color: colorScheme.outline, width: 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  ExerciseVisuals.iconFor(exercise),
+                  size: 19,
+                  color: colorScheme.onSurface,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  exercise.label,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    widget.exercise.label,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

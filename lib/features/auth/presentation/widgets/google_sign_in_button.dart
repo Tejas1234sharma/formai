@@ -3,10 +3,11 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/motion.dart';
 
 /// Minimalist white Google sign-in button with 1px light border, radius 16,
 /// and subtle scale-down tap feedback.
-class GoogleSignInButton extends StatefulWidget {
+class GoogleSignInButton extends StatelessWidget {
   const GoogleSignInButton({
     required this.onPressed,
     this.label = 'Continue with Google',
@@ -17,64 +18,45 @@ class GoogleSignInButton extends StatefulWidget {
   final String label;
 
   @override
-  State<GoogleSignInButton> createState() => _GoogleSignInButtonState();
-}
-
-class _GoogleSignInButtonState extends State<GoogleSignInButton> {
-  bool _pressed = false;
-
-  void _setPressed(bool value) {
-    if (_pressed != value && mounted) {
-      setState(() => _pressed = value);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final enabled = widget.onPressed != null;
+    final enabled = onPressed != null;
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppSpacing.buttonRadius),
       side: const BorderSide(color: AppColors.lightBorder, width: 1),
     );
 
-    return Listener(
-      onPointerDown: enabled ? (_) => _setPressed(true) : null,
-      onPointerUp: (_) => _setPressed(false),
-      onPointerCancel: (_) => _setPressed(false),
-      child: AnimatedScale(
-        scale: _pressed ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 110),
-        curve: Curves.easeOut,
-        child: Opacity(
-          opacity: enabled ? 1.0 : 0.6,
-          child: Material(
-            color: Colors.white,
-            elevation: 0,
-            shape: shape,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: widget.onPressed,
-              child: const SizedBox(
-                height: AppSpacing.buttonHeight,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CustomPaint(
-                      size: Size(20, 20),
-                      painter: _GoogleGPainter(),
+    return PressScale(
+      enabled: enabled,
+      pressedScale: 0.97,
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.6,
+        child: Material(
+          color: Colors.white,
+          elevation: 0,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: const SizedBox(
+              height: AppSpacing.buttonHeight,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CustomPaint(
+                    size: Size(20, 20),
+                    painter: _GoogleGPainter(),
+                  ),
+                  SizedBox(width: 12),
+                  Text(
+                    'Continue with Google',
+                    style: TextStyle(
+                      color: Color(0xFF111111),
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
                     ),
-                    SizedBox(width: 12),
-                    Text(
-                      'Continue with Google',
-                      style: TextStyle(
-                        color: Color(0xFF111111),
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
