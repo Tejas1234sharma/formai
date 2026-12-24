@@ -21,5 +21,8 @@ abstract interface class AuthRepository {
     required String password,
   });
 
+  /// Starts Google OAuth sign-in via Supabase.
+  Future<void> signInWithGoogle();
+
   Future<void> signOut();
 }

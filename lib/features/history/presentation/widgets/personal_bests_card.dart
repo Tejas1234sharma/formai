@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/history_summary.dart';
 
 /// Displays best single-session records across Squat, Push-up, and Plank.
@@ -22,9 +23,8 @@ class PersonalBestsCard extends StatelessWidget {
 
     return Card(
       key: const ValueKey('history-personal-bests'),
-      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

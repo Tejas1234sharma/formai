@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../workout/presentation/providers/push_up_tracker_controller.dart';
 import '../../../workout/presentation/widgets/exercise_visuals.dart';
 import '../../domain/entities/scheduled_workout.dart';
@@ -27,15 +28,14 @@ class TodaysWorkoutCard extends ConsumerWidget {
     if (plan == null) {
       return Card(
         key: const ValueKey('today-card-unplanned'),
-        margin: EdgeInsets.zero,
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.65),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.cardPadding),
           child: Row(
             children: [
               CircleAvatar(
-                backgroundColor: colorScheme.secondaryContainer,
-                foregroundColor: colorScheme.onSecondaryContainer,
+                radius: 24,
+                backgroundColor: colorScheme.primaryContainer,
+                foregroundColor: colorScheme.onPrimaryContainer,
                 child: const Icon(Icons.calendar_today_outlined),
               ),
               const SizedBox(width: 14),
@@ -60,6 +60,10 @@ class TodaysWorkoutCard extends ConsumerWidget {
                 ),
               ),
               FilledButton.tonal(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  shape: const StadiumBorder(),
+                ),
                 onPressed: () => showDayScheduleEditSheet(
                   context,
                   weekday: today.weekday,
@@ -75,10 +79,8 @@ class TodaysWorkoutCard extends ConsumerWidget {
     if (plan.isRest) {
       return Card(
         key: const ValueKey('today-card-rest'),
-        margin: EdgeInsets.zero,
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.65),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.cardPadding),
           child: Row(
             children: [
               CircleAvatar(
@@ -131,12 +133,8 @@ class TodaysWorkoutCard extends ConsumerWidget {
 
     return Card(
       key: ValueKey(isCompleted ? 'today-card-completed' : 'today-card-planned'),
-      margin: EdgeInsets.zero,
-      color: isCompleted
-          ? colorScheme.primaryContainer.withValues(alpha: 0.7)
-          : colorScheme.primaryContainer.withValues(alpha: 0.45),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -145,34 +143,31 @@ class TodaysWorkoutCard extends ConsumerWidget {
                 Text(
                   "Today's Workout · $dayLabel",
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: colorScheme.onPrimaryContainer,
-                    fontWeight: FontWeight.w600,
+                    color: AppColors.accent,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const Spacer(),
                 if (isCompleted)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
+                      horizontal: 10,
+                      vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: colorScheme.primary,
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.success.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Row(
+                    child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.check,
-                          size: 14,
-                          color: colorScheme.onPrimary,
-                        ),
-                        const SizedBox(width: 4),
+                        Icon(Icons.check, size: 14, color: AppColors.success),
+                        SizedBox(width: 4),
                         Text(
                           'Completed',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onPrimary,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.success,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -181,16 +176,22 @@ class TodaysWorkoutCard extends ConsumerWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Row(
               children: [
-                CircleAvatar(
-                  radius: 24,
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  child: Icon(ExerciseVisuals.iconFor(exercise)),
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHigh,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    ExerciseVisuals.iconFor(exercise),
+                    color: colorScheme.onSurface,
+                  ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,8 +199,7 @@ class TodaysWorkoutCard extends ConsumerWidget {
                       Text(
                         plan.type.label,
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       if (subtitleParts.isNotEmpty) ...[
@@ -207,9 +207,7 @@ class TodaysWorkoutCard extends ConsumerWidget {
                         Text(
                           subtitleParts.join(' · '),
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onPrimaryContainer.withValues(
-                              alpha: 0.85,
-                            ),
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -217,6 +215,10 @@ class TodaysWorkoutCard extends ConsumerWidget {
                   ),
                 ),
                 FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    shape: const StadiumBorder(),
+                  ),
                   onPressed: () {
                     ref
                         .read(selectedExerciseProvider.notifier)

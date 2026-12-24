@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../workout/presentation/widgets/exercise_visuals.dart';
 import '../../domain/entities/scheduled_workout.dart';
 import '../providers/schedule_providers.dart';
@@ -31,7 +32,12 @@ class ScheduleScreen extends ConsumerWidget {
         ),
         data: (weekPlan) {
           return ListView.separated(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenHorizontal,
+              AppSpacing.s16,
+              AppSpacing.screenHorizontal,
+              AppSpacing.s32,
+            ),
             itemCount: 7,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
@@ -113,21 +119,17 @@ class _DayScheduleCard extends StatelessWidget {
 
     return Card(
       key: ValueKey('schedule-day-$weekday'),
-      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         side: isToday
-            ? BorderSide(color: colorScheme.primary, width: 2)
-            : BorderSide.none,
+            ? BorderSide(color: colorScheme.onSurface, width: 1.5)
+            : BorderSide(color: colorScheme.outline, width: 1),
       ),
-      color: isToday
-          ? colorScheme.primaryContainer.withValues(alpha: 0.25)
-          : null,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpacing.cardPadding),
           child: Row(
             children: [
               SizedBox(

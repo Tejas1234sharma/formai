@@ -119,7 +119,7 @@ class _DayScheduleEditSheetState extends ConsumerState<_DayScheduleEditSheet> {
         icon: const Icon(Icons.notifications_active_outlined),
         title: const Text('Workout reminders'),
         content: const Text(
-          'Allow notifications so FormAI can send a gentle reminder at your planned time on workout days. You can always skip this and use the schedule without reminders.',
+          'Allow notifications so Kinetiq can send a gentle reminder at your planned time on workout days. You can always skip this and use the schedule without reminders.',
         ),
         actions: [
           TextButton(

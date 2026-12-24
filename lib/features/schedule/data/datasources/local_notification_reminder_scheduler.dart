@@ -19,7 +19,7 @@ class LocalNotificationReminderScheduler implements ReminderScheduler {
   static const String _channelId = 'workout_reminders';
   static const String _channelName = 'Workout Reminders';
   static const String _channelDescription =
-      'Daily reminders for your scheduled FormAI workouts.';
+      'Daily reminders for your scheduled Kinetiq workouts.';
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
@@ -145,7 +145,7 @@ class LocalNotificationReminderScheduler implements ReminderScheduler {
       try {
         await _plugin.zonedSchedule(
           id: _baseNotificationId + plan.weekday,
-          title: 'FormAI Workout Reminder',
+          title: 'Kinetiq Workout Reminder',
           body: body,
           scheduledDate: scheduledDate,
           notificationDetails: details,

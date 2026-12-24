@@ -1,6 +1,6 @@
 /// Application-wide constants.
 abstract final class AppConstants {
-  static const String appName = 'FormAI';
+  static const String appName = 'Kinetiq';
 
   // Network defaults (override via --dart-define=API_BASE_URL=...)
   static const String apiBaseUrl = String.fromEnvironment(

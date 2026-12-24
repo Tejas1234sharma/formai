@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/user_profile.dart';
 
 /// Displays computed BMI value and category badge with standard color cues.
@@ -10,9 +11,9 @@ class BmiCard extends StatelessWidget {
 
   Color _categoryColor(BmiCategory category, ColorScheme colorScheme) {
     return switch (category) {
-      BmiCategory.underweight => Colors.blue,
-      BmiCategory.normal => Colors.green,
-      BmiCategory.overweight => Colors.orange,
+      BmiCategory.underweight => AppColors.info,
+      BmiCategory.normal => AppColors.success,
+      BmiCategory.overweight => AppColors.warning,
       BmiCategory.obese => colorScheme.error,
     };
   }
@@ -25,9 +26,8 @@ class BmiCard extends StatelessWidget {
 
     if (currentBmi == null) {
       return Card(
-        margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.cardPadding),
           child: Row(
             children: [
               Icon(
@@ -57,9 +57,8 @@ class BmiCard extends StatelessWidget {
 
     return Card(
       key: const ValueKey('profile-bmi-card'),
-      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -115,25 +114,25 @@ class BmiCard extends StatelessWidget {
                             Expanded(
                               flex: 35,
                               child: ColoredBox(
-                                color: Colors.blue.withValues(alpha: 0.55),
+                                color: AppColors.info.withValues(alpha: 0.65),
                               ),
                             ),
                             Expanded(
                               flex: 65,
                               child: ColoredBox(
-                                color: Colors.green.withValues(alpha: 0.6),
+                                color: AppColors.success.withValues(alpha: 0.7),
                               ),
                             ),
                             Expanded(
                               flex: 50,
                               child: ColoredBox(
-                                color: Colors.orange.withValues(alpha: 0.65),
+                                color: AppColors.warning.withValues(alpha: 0.75),
                               ),
                             ),
                             Expanded(
                               flex: 100,
                               child: ColoredBox(
-                                color: colorScheme.error.withValues(alpha: 0.6),
+                                color: colorScheme.error.withValues(alpha: 0.7),
                               ),
                             ),
                           ],

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Compact flame icon + current streak day counter shown in app bars.
+import '../../../../core/theme/app_colors.dart';
+
+/// Minimalist flame icon + current streak day counter.
 class StreakBadge extends StatelessWidget {
   const StreakBadge({required this.streakDays, super.key});
 
@@ -10,12 +12,9 @@ class StreakBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isActive = streakDays > 0;
-    final fgColor = isActive
-        ? Colors.deepOrange
+    final color = isActive
+        ? AppColors.accent
         : theme.colorScheme.onSurfaceVariant;
-    final bgColor = isActive
-        ? Colors.deepOrange.withValues(alpha: 0.14)
-        : theme.colorScheme.surfaceContainerHighest;
 
     return Tooltip(
       message: '$streakDays day workout streak',
@@ -23,20 +22,20 @@ class StreakBadge extends StatelessWidget {
         key: const ValueKey('streak-badge'),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: bgColor,
+          color: theme.colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.local_fire_department, size: 18, color: fgColor),
+            Icon(Icons.local_fire_department, size: 15, color: color),
             const SizedBox(width: 4),
             Text(
               '$streakDays',
               key: const ValueKey('streak-badge-count'),
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: fgColor,
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

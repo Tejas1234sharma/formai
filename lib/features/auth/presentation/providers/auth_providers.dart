@@ -23,6 +23,17 @@ AuthRepository authRepository(Ref ref) {
   return SupabaseAuthRepository(client);
 }
 
+/// Tracks whether the user explicitly chose "Continue as Guest".
+@Riverpod(keepAlive: true)
+class GuestMode extends _$GuestMode {
+  @override
+  bool build() => false;
+
+  void enterGuestMode() => state = true;
+
+  void exitGuestMode() => state = false;
+}
+
 /// Live stream of the signed-in user (`null` when logged out / offline-only).
 @riverpod
 Stream<AuthUser?> authUser(Ref ref) async* {

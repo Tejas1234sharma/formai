@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/history_summary.dart';
 
 /// Weekly bar chart showing completed workouts per day over the last 7 days.
@@ -25,9 +26,8 @@ class WeeklyWorkoutsChart extends StatelessWidget {
     final maxY = math.max(4.0, (maxCount + 1).toDouble());
 
     return Card(
-      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -134,7 +134,7 @@ class WeeklyWorkoutsChart extends StatelessWidget {
                             toY: weeklyCounts[i].count.toDouble(),
                             width: 18,
                             color: weeklyCounts[i].count > 0
-                                ? colorScheme.primary
+                                ? colorScheme.onSurface
                                 : colorScheme.surfaceContainerHighest,
                             borderRadius: const BorderRadius.vertical(
                               top: Radius.circular(6),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../profile/domain/usecases/calorie_calculator.dart';
 
 /// Displays total calories burned across the last 7 days.
@@ -23,24 +24,24 @@ class CaloriesThisWeekCard extends StatelessWidget {
     );
 
     return Card(
-      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            const Icon(
               Icons.local_fire_department_outlined,
-              color: colorScheme.primary,
-              size: 24,
+              color: AppColors.accent,
+              size: 22,
             ),
             const SizedBox(height: 10),
             Text(
               formatted,
               key: const ValueKey('history-weekly-calories'),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.8,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

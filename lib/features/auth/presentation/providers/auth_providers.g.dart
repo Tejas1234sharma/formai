@@ -54,6 +54,63 @@ final class AuthRepositoryProvider
 
 String _$authRepositoryHash() => r'ff7308d309849659a2fc5375fe3128e0ae2e4ef3';
 
+/// Tracks whether the user explicitly chose "Continue as Guest".
+
+@ProviderFor(GuestMode)
+final guestModeProvider = GuestModeProvider._();
+
+/// Tracks whether the user explicitly chose "Continue as Guest".
+final class GuestModeProvider extends $NotifierProvider<GuestMode, bool> {
+  /// Tracks whether the user explicitly chose "Continue as Guest".
+  GuestModeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'guestModeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$guestModeHash();
+
+  @$internal
+  @override
+  GuestMode create() => GuestMode();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$guestModeHash() => r'4cdf1793de6ca979d03e910c2513fdcbd326b89d';
+
+/// Tracks whether the user explicitly chose "Continue as Guest".
+
+abstract class _$GuestMode extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Live stream of the signed-in user (`null` when logged out / offline-only).
 
 @ProviderFor(authUser)

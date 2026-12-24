@@ -10,21 +10,21 @@ part of 'app_router.dart';
 // ignore_for_file: type=lint, type=warning
 /// Provides the application [GoRouter] instance.
 ///
-/// Routes currently point to [PlaceholderScreen] until features are built.
+/// Launches on [SplashScreen], then routes to Home (signed-in/guest) or Login.
 
 @ProviderFor(appRouter)
 final appRouterProvider = AppRouterProvider._();
 
 /// Provides the application [GoRouter] instance.
 ///
-/// Routes currently point to [PlaceholderScreen] until features are built.
+/// Launches on [SplashScreen], then routes to Home (signed-in/guest) or Login.
 
 final class AppRouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
     with $Provider<GoRouter> {
   /// Provides the application [GoRouter] instance.
   ///
-  /// Routes currently point to [PlaceholderScreen] until features are built.
+  /// Launches on [SplashScreen], then routes to Home (signed-in/guest) or Login.
   AppRouterProvider._()
     : super(
         from: null,
@@ -58,4 +58,4 @@ final class AppRouterProvider
   }
 }
 
-String _$appRouterHash() => r'1cdd1fbe935d454170f868cd7c8c43a0c6e8c8b2';
+String _$appRouterHash() => r'a0e6bbac0b1dde1b01e5fb95dd3a4783efcadb1a';

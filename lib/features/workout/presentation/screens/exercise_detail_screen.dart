@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/gradient_button.dart';
 import '../../domain/entities/workout_exercise.dart';
 import '../providers/exercise_catalog_provider.dart';
 import '../providers/push_up_tracker_controller.dart';
@@ -28,26 +30,38 @@ class ExerciseDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(info.name)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenHorizontal,
+          AppSpacing.s16,
+          AppSpacing.screenHorizontal,
+          AppSpacing.s32,
+        ),
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpacing.cardPadding),
             decoration: BoxDecoration(
-              color: colorScheme.primaryContainer.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(20),
+              color: colorScheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+              border: Border.all(
+                color: colorScheme.outline.withValues(alpha: 0.6),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: colorScheme.primary,
-                      foregroundColor: colorScheme.onPrimary,
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHigh,
+                        shape: BoxShape.circle,
+                      ),
                       child: Icon(
                         ExerciseVisuals.iconFor(info.exercise),
-                        size: 30,
+                        size: 26,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -164,7 +178,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           _SectionTitle(
             icon: Icons.videocam_outlined,
-            title: 'What FormAI checks',
+            title: 'What Kinetiq checks',
             color: colorScheme.primary,
           ),
           const SizedBox(height: 10),
@@ -224,20 +238,19 @@ class ExerciseDetailScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: SizedBox(
-            height: 52,
-            child: FilledButton.icon(
-              onPressed: () {
-                ref.read(selectedExerciseProvider.notifier).select(exercise);
-                context.pushNamed(AppRoutes.poseName);
-              },
-              icon: const Icon(Icons.videocam),
-              label: const Text(
-                'Start with Camera',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
-            ),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenHorizontal,
+            AppSpacing.s8,
+            AppSpacing.screenHorizontal,
+            AppSpacing.s16,
+          ),
+          child: GradientButton(
+            onPressed: () {
+              ref.read(selectedExerciseProvider.notifier).select(exercise);
+              context.pushNamed(AppRoutes.poseName);
+            },
+            icon: Icons.videocam_rounded,
+            label: 'Start with Camera',
           ),
         ),
       ),

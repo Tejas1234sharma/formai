@@ -1,12 +1,18 @@
 /// Route path and name constants for go_router.
 abstract final class AppRoutes {
-  // Auth
+  // Intro / Auth
+  static const String splashPath = '/splash';
+  static const String splashName = 'splash';
+
   static const String loginPath = '/login';
   static const String loginName = 'login';
 
   // Main shell tabs
   static const String workoutPath = '/workout';
   static const String workoutName = 'workout';
+
+  static const String workoutsLibraryPath = '/workouts';
+  static const String workoutsLibraryName = 'workouts';
 
   static const String exerciseDetailPath = ':exercise';
   static const String exerciseDetailName = 'exerciseDetail';

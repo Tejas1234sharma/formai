@@ -73,6 +73,29 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signInWithGoogle() async {
+    try {
+      final launched = await _client.auth.signInWithOAuth(
+        sb.OAuthProvider.google,
+        redirectTo: 'io.formai.app://login-callback',
+      );
+      if (!launched) {
+        throw const AuthFailure(
+          'Could not open Google sign-in. Please try again.',
+        );
+      }
+    } on AuthFailure {
+      rethrow;
+    } on sb.AuthException catch (e) {
+      throw AuthFailure(_friendlyAuthMessage(e.message));
+    } catch (_) {
+      throw const AuthFailure(
+        'Could not start Google sign-in. Check your internet connection and try again.',
+      );
+    }
+  }
+
+  @override
   Future<void> signOut() async {
     try {
       await _client.auth.signOut();
@@ -135,6 +158,13 @@ class OfflineAuthRepository implements AuthRepository {
   }) async {
     throw const AuthFailure(
       'Cloud sync is not configured in this build. The app works fully offline.',
+    );
+  }
+
+  @override
+  Future<void> signInWithGoogle() async {
+    throw const AuthFailure(
+      'Cloud sync is not configured in this build. Tap "Continue as Guest" to use Kinetiq offline.',
     );
   }
 

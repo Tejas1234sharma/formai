@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/theme/app_theme.dart';
+import '../core/theme/theme_mode_provider.dart';
 import '../features/auth/presentation/providers/auth_providers.dart';
 import 'router/app_router.dart';
-import 'theme/app_theme.dart';
 
 /// Root widget for the FormAI application.
 class FormAiApp extends ConsumerStatefulWidget {
@@ -31,11 +32,13 @@ class _FormAiAppState extends ConsumerState<FormAiApp> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(themeModeControllerProvider);
 
     return MaterialApp.router(
       title: AppConstants.appName,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
+      themeMode: themeMode,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
     );

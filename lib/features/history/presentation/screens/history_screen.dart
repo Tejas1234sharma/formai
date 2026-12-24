@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../profile/domain/usecases/calorie_calculator.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
 import '../../domain/entities/workout_session_record.dart';
@@ -51,7 +52,12 @@ class HistoryScreen extends ConsumerWidget {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenHorizontal,
+              AppSpacing.s16,
+              AppSpacing.screenHorizontal,
+              AppSpacing.s32,
+            ),
             children: [
               HistorySummaryCards(summary: summary),
               const SizedBox(height: 16),
@@ -220,21 +226,14 @@ class _EmptyHistoryView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.history,
-              size: 64,
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+              Icons.history_rounded,
+              size: 40,
+              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Text(
               'No workouts yet',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Complete a squat, push-up, or plank session and tap Finish to save it here.',
-              style: theme.textTheme.bodyMedium?.copyWith(
+              style: theme.textTheme.titleMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,

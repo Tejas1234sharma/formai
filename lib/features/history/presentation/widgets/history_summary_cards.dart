@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/history_summary.dart';
 
 /// Compact summary row showing total workouts and total reps.
@@ -53,19 +54,19 @@ class _SummaryStatCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Card(
-      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: colorScheme.primary, size: 22),
+            Icon(icon, color: colorScheme.onSurfaceVariant, size: 22),
             const SizedBox(height: 10),
             Text(
               value,
               key: valueKey,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+              style: theme.textTheme.headlineLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -1.0,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),

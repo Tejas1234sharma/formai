@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/gradient_button.dart';
+
 /// Privacy-first explanation screen shown before requesting camera permission.
 class CameraPermissionExplanationView extends StatelessWidget {
   const CameraPermissionExplanationView({
@@ -31,21 +34,21 @@ class CameraPermissionExplanationView extends StatelessWidget {
             ),
             const Spacer(),
             Container(
-              width: 88,
-              height: 88,
+              width: 84,
+              height: 84,
               decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
+                color: colorScheme.surfaceContainerHigh,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.videocam_outlined,
-                size: 44,
-                color: colorScheme.onPrimaryContainer,
+                size: 40,
+                color: AppColors.accent,
               ),
             ),
             const SizedBox(height: 24),
             Text(
-              'Camera access for FormAI',
+              'Camera access for Kinetiq',
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -53,7 +56,7 @@ class CameraPermissionExplanationView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'FormAI needs your camera to show a live workout preview and check your exercise form.',
+              'Kinetiq needs your camera to show a live workout preview and check your exercise form.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -77,9 +80,9 @@ class CameraPermissionExplanationView extends StatelessWidget {
             const Spacer(),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
+              child: GradientButton(
                 onPressed: onContinue,
-                child: const Text('Allow Camera'),
+                label: 'Allow Camera',
               ),
             ),
             const SizedBox(height: 8),

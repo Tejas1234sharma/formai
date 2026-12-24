@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme_mode_provider.dart';
+import '../../../../core/widgets/gradient_button.dart';
 import '../../../auth/presentation/widgets/account_sync_card.dart';
 import '../../../history/presentation/providers/history_providers.dart';
 import '../../domain/entities/user_profile.dart';
@@ -111,6 +114,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(userProfileProvider);
     final streak = ref.watch(streakSummaryProvider);
+    final themeMode = ref.watch(themeModeControllerProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -134,29 +138,101 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           return SafeArea(
             top: false,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontal,
+                AppSpacing.s16,
+                AppSpacing.screenHorizontal,
+                AppSpacing.s32,
+              ),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const AccountSyncCard(),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.s16),
+                    Card(
+                      key: const ValueKey('profile-theme-card'),
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.cardPadding),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.palette_outlined,
+                                  size: 20,
+                                  color: colorScheme.primary,
+                                ),
+                                const SizedBox(width: AppSpacing.s8),
+                                Text(
+                                  'Appearance',
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: AppSpacing.s8),
+                            Text(
+                              'Theme',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.s8),
+                            SizedBox(
+                              width: double.infinity,
+                              child: SegmentedButton<ThemeMode>(
+                                key: const ValueKey('profile-theme-selector'),
+                                segments: const [
+                                  ButtonSegment(
+                                    value: ThemeMode.dark,
+                                    label: Text('Dark'),
+                                    icon: Icon(Icons.dark_mode_outlined, size: 18),
+                                  ),
+                                  ButtonSegment(
+                                    value: ThemeMode.light,
+                                    label: Text('Light'),
+                                    icon: Icon(Icons.light_mode_outlined, size: 18),
+                                  ),
+                                  ButtonSegment(
+                                    value: ThemeMode.system,
+                                    label: Text('System'),
+                                    icon: Icon(Icons.settings_brightness_outlined, size: 18),
+                                  ),
+                                ],
+                                selected: {themeMode},
+                                onSelectionChanged: (selection) {
+                                  ref
+                                      .read(themeModeControllerProvider.notifier)
+                                      .setThemeMode(selection.first);
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.s16),
                     Card(
                       key: const ValueKey('profile-best-streak-card'),
-                      margin: EdgeInsets.zero,
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(AppSpacing.cardPadding),
                         child: Row(
                           children: [
-                            CircleAvatar(
-                              backgroundColor: Colors.deepOrange.withValues(
-                                alpha: 0.14,
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: colorScheme.surfaceContainerHigh,
+                                shape: BoxShape.circle,
                               ),
-                              foregroundColor: Colors.deepOrange,
-                              child: const Icon(Icons.local_fire_department),
+                              child: const Icon(
+                                Icons.local_fire_department,
+                                color: AppColors.accent,
+                              ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 14),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,13 +269,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.s16),
                     BmiCard(bmi: bmi),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.s16),
                     Card(
-                      margin: EdgeInsets.zero,
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(AppSpacing.cardPadding),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -300,13 +375,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    FilledButton.icon(
+                    const SizedBox(height: AppSpacing.s24),
+                    GradientButton(
                       key: const ValueKey('profile-save-button'),
                       onPressed: _isSaving ? null : _save,
-                      icon: const Icon(Icons.save_outlined),
-                      label: Text(_isSaving ? 'Saving...' : 'Save profile'),
+                      icon: Icons.save_outlined,
+                      label: _isSaving ? 'Saving...' : 'Save profile',
                     ),
+                    const SizedBox(height: AppSpacing.s16),
                   ],
                 ),
               ),

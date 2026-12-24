@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/history_summary.dart';
 
 /// Bar chart showing workouts per week over the last 4 weeks.
@@ -27,9 +28,8 @@ class MonthlyWorkoutsChart extends StatelessWidget {
 
     return Card(
       key: const ValueKey('history-monthly-chart'),
-      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        padding: const EdgeInsets.all(AppSpacing.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -141,7 +141,7 @@ class MonthlyWorkoutsChart extends StatelessWidget {
                             toY: monthlyWeeklyCounts[i].count.toDouble(),
                             width: 28,
                             color: monthlyWeeklyCounts[i].count > 0
-                                ? colorScheme.secondary
+                                ? colorScheme.onSurface
                                 : colorScheme.surfaceContainerHighest,
                             borderRadius: const BorderRadius.vertical(
                               top: Radius.circular(6),

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:form_ai/app/app.dart';
+import 'package:form_ai/features/auth/presentation/providers/auth_providers.dart';
+import 'package:form_ai/features/auth/presentation/screens/splash_screen.dart';
 import 'package:form_ai/features/history/presentation/providers/history_providers.dart';
 import 'package:form_ai/features/pose/domain/entities/camera_permission_state.dart';
 import 'package:form_ai/features/pose/presentation/providers/camera_preview_controller.dart';
@@ -14,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/pose/camera_preview_controller_test.dart';
 import '../features/pose/pose_detection_controller_test.dart';
 import '../features/workout/voice_coaching_policy_test.dart';
+import 'auth_and_profile_sync_test.dart';
 import 'history_screen_test.dart';
 import 'schedule_screen_test.dart';
 
@@ -30,8 +33,9 @@ void main() {
       status: CameraPermissionState.granted,
     );
     final cameraService = FakeCameraService();
-    return ProviderContainer(
+    final container = ProviderContainer(
       overrides: [
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
         cameraPermissionRepositoryProvider.overrideWithValue(permissionRepo),
         cameraServiceProvider.overrideWithValue(cameraService),
         poseDetectorServiceProvider.overrideWithValue(
@@ -45,6 +49,14 @@ void main() {
         reminderSchedulerProvider.overrideWithValue(FakeReminderScheduler()),
       ],
     );
+    container.read(guestModeProvider.notifier).enterGuestMode();
+    return container;
+  }
+
+  Future<void> pumpToHome(WidgetTester tester, ProviderContainer container) async {
+    await tester.pumpWidget(buildTestApp(container));
+    await tester.pump(SplashScreen.displayDuration);
+    await tester.pumpAndSettle();
   }
 
   testWidgets('lists Squat, Push-up, and Plank with metadata cards', (
@@ -53,8 +65,7 @@ void main() {
     final container = createContainer();
     addTearDown(container.dispose);
 
-    await tester.pumpWidget(buildTestApp(container));
-    await tester.pumpAndSettle();
+    await pumpToHome(tester, container);
 
     expect(find.text('Squat'), findsOneWidget);
     expect(find.textContaining('Quads'), findsOneWidget);
@@ -98,9 +109,10 @@ void main() {
       final container = createContainer();
       addTearDown(container.dispose);
 
-      await tester.pumpWidget(buildTestApp(container));
-      await tester.pumpAndSettle();
+      await pumpToHome(tester, container);
 
+      await tester.drag(find.byType(ListView), const Offset(0, -250));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Push-up'));
       await tester.pumpAndSettle();
 
@@ -109,8 +121,8 @@ void main() {
       await tester.scrollUntilVisible(find.text('Common mistakes'), 200);
       expect(find.text('Common mistakes'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('What FormAI checks'), 200);
-      expect(find.text('What FormAI checks'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('What Kinetiq checks'), 200);
+      expect(find.text('What Kinetiq checks'), findsOneWidget);
 
       await tester.scrollUntilVisible(
         find.text('Camera Setup & Thresholds'),
@@ -134,8 +146,7 @@ void main() {
       final container = createContainer();
       addTearDown(container.dispose);
 
-      await tester.pumpWidget(buildTestApp(container));
-      await tester.pumpAndSettle();
+      await pumpToHome(tester, container);
 
       await tester.scrollUntilVisible(find.text('Plank'), 200);
       await tester.tap(find.text('Plank'));

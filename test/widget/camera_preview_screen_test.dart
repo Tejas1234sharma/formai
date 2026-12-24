@@ -52,7 +52,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Camera access for FormAI'), findsOneWidget);
+    expect(find.text('Camera access for Kinetiq'), findsOneWidget);
     expect(find.text('Allow Camera'), findsOneWidget);
     expect(permissionRepo.requestCalls, 0);
   });

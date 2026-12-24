@@ -303,8 +303,8 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
             message: isRestricted
                 ? 'Camera access is restricted by device settings or parental controls.'
                 : isPermanentlyDenied
-                ? 'Please enable camera permission in app settings to use FormAI.'
-                : 'FormAI requires camera access to display your live workout preview.',
+                ? 'Please enable camera permission in app settings to use Kinetiq.'
+                : 'Kinetiq requires camera access to display your live workout preview.',
             primaryLabel: isPermanentlyDenied || isRestricted
                 ? 'Open Settings'
                 : 'Try Again',

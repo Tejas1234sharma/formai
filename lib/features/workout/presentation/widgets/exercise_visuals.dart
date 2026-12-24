@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/exercise_info.dart';
 import '../../domain/entities/workout_exercise.dart';
 
@@ -18,8 +19,8 @@ abstract final class ExerciseVisuals {
     ColorScheme colorScheme,
   ) {
     return switch (difficulty) {
-      ExerciseDifficulty.beginner => colorScheme.primary,
-      ExerciseDifficulty.intermediate => Colors.orange,
+      ExerciseDifficulty.beginner => AppColors.success,
+      ExerciseDifficulty.intermediate => AppColors.warning,
       ExerciseDifficulty.advanced => colorScheme.error,
     };
   }

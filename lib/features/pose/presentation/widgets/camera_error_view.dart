@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/widgets/gradient_button.dart';
+
 /// Error and permission-denied view for the camera preview screen.
 class CameraErrorView extends StatelessWidget {
   const CameraErrorView({
@@ -70,9 +72,9 @@ class CameraErrorView extends StatelessWidget {
             const Spacer(),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
+              child: GradientButton(
                 onPressed: onPrimaryPressed,
-                child: Text(primaryLabel),
+                label: primaryLabel,
               ),
             ),
             const SizedBox(height: 8),

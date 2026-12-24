@@ -3,13 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router/app_routes.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../history/presentation/providers/history_providers.dart';
 import '../../../history/presentation/widgets/streak_badge.dart';
 import '../../../schedule/presentation/widgets/todays_workout_card.dart';
 import '../providers/exercise_catalog_provider.dart';
 import '../widgets/exercise_card.dart';
 
-/// Workout tab home screen displaying Today's Workout and the exercise library.
+/// Home tab displaying streak, today's plan, coaching intro, and exercises.
 class WorkoutHomeScreen extends ConsumerWidget {
   const WorkoutHomeScreen({super.key});
 
@@ -22,7 +23,7 @@ class WorkoutHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('FormAI'),
+        title: const Text('Kinetiq'),
         actions: [
           Center(child: StreakBadge(streakDays: streak.currentStreak)),
           const SizedBox(width: 4),
@@ -34,43 +35,41 @@ class WorkoutHomeScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenHorizontal,
+          AppSpacing.s16,
+          AppSpacing.screenHorizontal,
+          AppSpacing.s32,
+        ),
         children: [
           const TodaysWorkoutCard(),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.s16),
           Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(AppSpacing.cardPadding),
             decoration: BoxDecoration(
-              color: colorScheme.primaryContainer.withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(20),
+              color: colorScheme.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
             ),
             child: Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.videocam_outlined,
-                  size: 32,
-                  color: colorScheme.onPrimaryContainer,
+                  size: 26,
+                  color: AppColors.accent,
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: AppSpacing.s16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'AI Form Coaching',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colorScheme.onPrimaryContainer,
-                        ),
+                        style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Choose an exercise to review form tips and start live tracking on-device.',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onPrimaryContainer.withValues(
-                            alpha: 0.85,
-                          ),
-                        ),
+                        'On-device tracking with live posture feedback and voice cues.',
+                        style: theme.textTheme.bodySmall,
                       ),
                     ],
                   ),
@@ -78,14 +77,17 @@ class WorkoutHomeScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.s32),
           Text(
             'Exercise Library',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: theme.textTheme.titleLarge,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 2),
+          Text(
+            'Tap any movement to review form cues',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.s16),
           for (final info in exercises) ...[
             ExerciseCard(
               info: info,
@@ -94,7 +96,7 @@ class WorkoutHomeScreen extends ConsumerWidget {
                 pathParameters: {'exercise': info.exercise.name},
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.s16),
           ],
         ],
       ),

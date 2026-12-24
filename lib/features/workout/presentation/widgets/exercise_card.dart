@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/exercise_info.dart';
 import 'exercise_visuals.dart';
 
@@ -20,26 +21,25 @@ class ExerciseCard extends StatelessWidget {
     );
 
     return Card(
-      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.cardPadding),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 56,
-                height: 56,
+                width: 52,
+                height: 52,
                 decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(16),
+                  color: colorScheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
                   ExerciseVisuals.iconFor(info.exercise),
-                  size: 30,
-                  color: colorScheme.onPrimaryContainer,
+                  size: 26,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(width: 14),

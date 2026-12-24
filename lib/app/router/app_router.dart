@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/widgets/scaffold_with_nav_bar.dart';
 import '../../features/auth/presentation/screens/auth_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/pose/presentation/screens/camera_preview_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
@@ -10,18 +11,24 @@ import '../../features/schedule/presentation/screens/schedule_screen.dart';
 import '../../features/workout/domain/entities/workout_exercise.dart';
 import '../../features/workout/presentation/screens/exercise_detail_screen.dart';
 import '../../features/workout/presentation/screens/workout_home_screen.dart';
+import '../../features/workout/presentation/screens/workouts_library_screen.dart';
 import 'app_routes.dart';
 
 part 'app_router.g.dart';
 
 /// Provides the application [GoRouter] instance.
 ///
-/// Routes currently point to [PlaceholderScreen] until features are built.
+/// Launches on [SplashScreen], then routes to Home (signed-in/guest) or Login.
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
   return GoRouter(
-    initialLocation: AppRoutes.workoutPath,
+    initialLocation: AppRoutes.splashPath,
     routes: [
+      GoRoute(
+        path: AppRoutes.splashPath,
+        name: AppRoutes.splashName,
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: AppRoutes.loginPath,
         name: AppRoutes.loginName,
@@ -37,6 +44,7 @@ GoRouter appRouter(Ref ref) {
           return ScaffoldWithNavBar(navigationShell: navigationShell);
         },
         branches: [
+          // 0: Home
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -65,6 +73,17 @@ GoRouter appRouter(Ref ref) {
               ),
             ],
           ),
+          // 1: Workouts (Exercise Library)
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.workoutsLibraryPath,
+                name: AppRoutes.workoutsLibraryName,
+                builder: (context, state) => const WorkoutsLibraryScreen(),
+              ),
+            ],
+          ),
+          // 2: Progress (History)
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -74,6 +93,7 @@ GoRouter appRouter(Ref ref) {
               ),
             ],
           ),
+          // 3: Profile
           StatefulShellBranch(
             routes: [
               GoRoute(

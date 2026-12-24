@@ -118,7 +118,7 @@ final class PushUpTrackerControllerProvider
 }
 
 String _$pushUpTrackerControllerHash() =>
-    r'b7e717e00256f687a61b404e6fee0f65ddf54eb2';
+    r'3109583ed971b870e06a32282d210670b41ac713';
 
 /// Connects live [PoseDetectionResult] frames to [PushUpFormChecker],
 /// [PushUpSetupFlow], [AdaptiveAngleSmoother], and [PushUpRepCounter].

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:form_ai/app/router/app_routes.dart';
 import 'package:form_ai/features/auth/domain/entities/auth_user.dart';
 import 'package:form_ai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:form_ai/features/auth/presentation/providers/auth_providers.dart';
@@ -9,6 +10,7 @@ import 'package:form_ai/features/auth/presentation/screens/auth_screen.dart';
 import 'package:form_ai/features/history/presentation/providers/history_providers.dart';
 import 'package:form_ai/features/profile/presentation/providers/profile_providers.dart';
 import 'package:form_ai/features/profile/presentation/screens/profile_screen.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'history_screen_test.dart';
@@ -22,6 +24,7 @@ class FakeAuthRepository implements AuthRepository {
   final _controller = StreamController<AuthUser?>.broadcast();
   int signInCalls = 0;
   int signUpCalls = 0;
+  int googleSignInCalls = 0;
   int signOutCalls = 0;
 
   @override
@@ -59,6 +62,11 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signInWithGoogle() async {
+    googleSignInCalls++;
+  }
+
+  @override
   Future<void> signOut() async {
     signOutCalls++;
     user = null;
@@ -85,13 +93,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byKey(const ValueKey('auth-email-field')));
     await tester.enterText(
       find.byKey(const ValueKey('auth-email-field')),
       'invalid-email',
     );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('auth-password-field')),
+    );
     await tester.enterText(
       find.byKey(const ValueKey('auth-password-field')),
       '123',
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('auth-submit-button')),
     );
     await tester.tap(find.byKey(const ValueKey('auth-submit-button')));
     await tester.pumpAndSettle();
@@ -104,6 +119,7 @@ void main() {
     expect(authRepo.signInCalls, 0);
 
     // Toggle to Sign up mode.
+    await tester.ensureVisible(find.text('Sign up'));
     await tester.tap(find.text('Sign up'));
     await tester.pumpAndSettle();
     expect(find.text('Create account'), findsOneWidget);
@@ -150,6 +166,23 @@ void main() {
       addTearDown(profileRepo.dispose);
       addTearDown(historyRepo.dispose);
 
+      final router = GoRouter(
+        initialLocation: AppRoutes.profilePath,
+        routes: [
+          GoRoute(
+            path: AppRoutes.profilePath,
+            name: AppRoutes.profileName,
+            builder: (context, state) => const ProfileScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.loginPath,
+            name: AppRoutes.loginName,
+            builder: (context, state) => const AuthScreen(),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -157,7 +190,7 @@ void main() {
             profileRepositoryProvider.overrideWithValue(profileRepo),
             workoutHistoryRepositoryProvider.overrideWithValue(historyRepo),
           ],
-          child: const MaterialApp(home: ProfileScreen()),
+          child: MaterialApp.router(routerConfig: router),
         ),
       );
       await tester.pumpAndSettle();
@@ -174,10 +207,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(authRepo.signOutCalls, 1);
-      expect(
-        find.byKey(const ValueKey('profile-auth-logged-out')),
-        findsOneWidget,
-      );
+      expect(find.text('Kinetiq'), findsOneWidget);
+      expect(find.text('Move Smart. Train Right.'), findsOneWidget);
     },
   );
 }
