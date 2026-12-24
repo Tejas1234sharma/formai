@@ -18,6 +18,7 @@ abstract final class ScheduleCompletionMatcher {
 
     final targetDate = _localDateOnly(date);
     for (final session in sessions) {
+      if (session.isCustomExercise) continue;
       if (session.exercise != targetExercise) continue;
       if (_localDateOnly(session.endedAt) == targetDate) {
         return true;

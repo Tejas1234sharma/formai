@@ -12,7 +12,9 @@ import 'package:form_ai/features/schedule/presentation/providers/schedule_provid
 import 'package:form_ai/features/workout/domain/entities/workout_exercise.dart';
 import 'package:form_ai/features/workout/presentation/providers/push_up_tracker_controller.dart';
 import 'package:form_ai/features/workout/presentation/providers/voice_coaching_controller.dart';
+import 'package:form_ai/features/workout/presentation/widgets/exercise_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/pose/camera_preview_controller_test.dart';
 import '../features/pose/pose_detection_controller_test.dart';
@@ -23,6 +25,10 @@ import 'profile_screen_test.dart';
 import 'schedule_screen_test.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   Widget buildTestApp(ProviderContainer container) {
     return UncontrolledProviderScope(
       container: container,
@@ -67,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('lists Squat, Push-up, and Plank with metadata cards', (
+  testWidgets('lists 36 exercises and marks only Squat/Push-up/Plank with AI camera badge', (
     tester,
   ) async {
     final container = createContainer();
@@ -75,78 +81,116 @@ void main() {
 
     await pumpToWorkouts(tester, container);
 
+    expect(find.text('36 exercises'), findsOneWidget);
     expect(find.text('Squat'), findsOneWidget);
-    expect(find.textContaining('Quads'), findsOneWidget);
-    expect(find.text('~8 kcal/min'), findsOneWidget);
+    expect(find.byKey(const ValueKey('camera-badge-squat')), findsOneWidget);
+    expect(find.byKey(const ValueKey('camera-badge-push_up')), findsOneWidget);
+    expect(find.byKey(const ValueKey('camera-badge-plank')), findsOneWidget);
+
+    // Search for a non-camera exercise and verify no AI camera badge appears.
+    await tester.enterText(
+      find.byKey(const ValueKey('workouts-search-field')),
+      'Burpees',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('1 exercise'), findsOneWidget);
     expect(
       find.descendant(
-        of: find.ancestor(
-          of: find.text('Squat'),
-          matching: find.byType(Card),
-        ),
-        matching: find.text('Beginner'),
+        of: find.byType(ExerciseCard),
+        matching: find.text('Burpees'),
       ),
       findsOneWidget,
     );
+    expect(find.byKey(const ValueKey('camera-badge-burpees')), findsNothing);
+  });
 
-    await tester.scrollUntilVisible(find.text('Push-up'), 200);
-    expect(find.text('Push-up'), findsOneWidget);
-    expect(find.textContaining('Chest'), findsOneWidget);
-    expect(find.text('Intermediate'), findsOneWidget);
-    expect(find.text('~7 kcal/min'), findsOneWidget);
+  testWidgets('filters exercises by category, difficulty, and favorites', (
+    tester,
+  ) async {
+    final container = createContainer();
+    addTearDown(container.dispose);
 
-    await tester.scrollUntilVisible(find.text('Plank'), 200);
-    expect(find.text('Plank'), findsOneWidget);
-    expect(find.textContaining('Abs'), findsOneWidget);
-    expect(find.text('~5 kcal/min'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.ancestor(
-          of: find.text('Plank'),
-          matching: find.byType(Card),
-        ),
-        matching: find.text('Beginner'),
-      ),
-      findsOneWidget,
+    await pumpToWorkouts(tester, container);
+
+    // Filter by Stretching category (5 exercises).
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('category-chip-stretching')),
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
+    await tester.tap(find.byKey(const ValueKey('category-chip-stretching')));
+    await tester.pumpAndSettle();
+    expect(find.text('5 exercises'), findsOneWidget);
+    expect(find.text('Cobra Stretch'), findsOneWidget);
+
+    // Favorite Cobra Stretch and switch to Favorites filter.
+    await tester.tap(find.byKey(const ValueKey('favorite-toggle-cobra_stretch')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('category-chip-all')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('filter-chip-favorites')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 exercise'), findsOneWidget);
+    expect(find.text('Cobra Stretch'), findsOneWidget);
+
+    // Turn off Favorites and filter by Advanced difficulty.
+    await tester.tap(find.byKey(const ValueKey('filter-chip-favorites')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('difficulty-chip-advanced')),
+      200,
+      scrollable: find.byType(Scrollable).at(1),
+    );
+    await tester.tap(find.byKey(const ValueKey('difficulty-chip-advanced')));
+    await tester.pumpAndSettle();
+    expect(find.text('2 exercises'), findsOneWidget);
+    expect(find.text('Diamond Push-up'), findsOneWidget);
+    expect(find.text('Burpees'), findsOneWidget);
   });
 
   testWidgets(
     'tapping Push-up opens detail screen and Start with Camera pre-selects it',
-    (tester) async {
-      final container = createContainer();
-      addTearDown(container.dispose);
+    (tester,
+  ) async {
+    final container = createContainer();
+    addTearDown(container.dispose);
 
-      await pumpToWorkouts(tester, container);
+    await pumpToWorkouts(tester, container);
 
-      await tester.drag(find.byType(ListView).last, const Offset(0, -250));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Push-up'));
-      await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.descendant(
+        of: find.byType(ExerciseCard),
+        matching: find.text('Push-up'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ExerciseCard),
+        matching: find.text('Push-up'),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.text('How to perform'), findsOneWidget);
+    expect(find.text('Start with Camera'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('Common mistakes'), 200);
-      expect(find.text('Common mistakes'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('How to perform'), 200);
+    expect(find.text('How to perform'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('What Kinetiq checks'), 200);
-      expect(find.text('What Kinetiq checks'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Camera Setup & Thresholds'),
+      200,
+    );
+    expect(find.textContaining('Bottom elbow < 90°'), findsOneWidget);
+    expect(find.textContaining('portrait mode'), findsOneWidget);
 
-      await tester.scrollUntilVisible(
-        find.text('Camera Setup & Thresholds'),
-        200,
-      );
-      expect(find.textContaining('Bottom elbow < 90°'), findsOneWidget);
-      expect(find.textContaining('portrait mode'), findsOneWidget);
-      expect(find.text('Start with Camera'), findsOneWidget);
+    await tester.tap(find.text('Start with Camera'));
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Start with Camera'));
-      await tester.pumpAndSettle();
-
-      expect(container.read(selectedExerciseProvider), WorkoutExercise.pushUp);
-      expect(find.byKey(const ValueKey('pushUp-rep-count')), findsOneWidget);
-    },
-  );
+    expect(container.read(selectedExerciseProvider), WorkoutExercise.pushUp);
+    expect(find.byKey(const ValueKey('pushUp-rep-count')), findsOneWidget);
+  });
 
   testWidgets(
     'tapping Plank opens detail screen and Start with Camera pre-selects Plank',
@@ -156,20 +200,62 @@ void main() {
 
       await pumpToWorkouts(tester, container);
 
-      await tester.scrollUntilVisible(
-        find.text('Plank'),
-        200,
-        scrollable: find.byType(Scrollable).last,
+      await tester.ensureVisible(
+        find.descendant(
+          of: find.byType(ExerciseCard),
+          matching: find.text('Plank'),
+        ),
       );
-      await tester.tap(find.text('Plank'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ExerciseCard),
+          matching: find.text('Plank'),
+        ),
+      );
       await tester.pumpAndSettle();
 
+      expect(find.text('Start with Camera'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('How to perform'), 200);
       expect(find.text('How to perform'), findsOneWidget);
       await tester.tap(find.text('Start with Camera'));
       await tester.pumpAndSettle();
 
       expect(container.read(selectedExerciseProvider), WorkoutExercise.plank);
       expect(find.byKey(const ValueKey('plank-timer')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'tapping non-camera exercise shows Start Timer and opens guided timer',
+    (tester) async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      await pumpToWorkouts(tester, container);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('workouts-search-field')),
+        'Lunges',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ExerciseCard),
+          matching: find.text('Lunges'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Start Timer'), findsOneWidget);
+      expect(find.text('Start with Camera'), findsNothing);
+
+      await tester.tap(find.text('Start Timer'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byKey(const ValueKey('timer-phase-label')), findsOneWidget);
+      expect(find.byKey(const ValueKey('timer-done-set-button')), findsOneWidget);
     },
   );
 }

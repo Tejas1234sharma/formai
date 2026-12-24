@@ -103,6 +103,31 @@ abstract final class CalorieCalculator {
     );
   }
 
+  /// Calculates calories burned using an explicit [met] value (used by guided
+  /// timer exercises from the expanded catalog).
+  static CalorieEstimate calculateWithMet({
+    required double met,
+    required Duration duration,
+    double? weightKg,
+  }) {
+    final hasValidWeight =
+        weightKg != null && weightKg.isFinite && weightKg > 0;
+    final resolvedWeight = hasValidWeight ? weightKg : defaultWeightKg;
+    final durationHours = duration.isNegative
+        ? 0.0
+        : duration.inMilliseconds / 3600000.0;
+    final safeMet = (met.isFinite && met > 0) ? met : 1.0;
+    final calories = safeMet * resolvedWeight * durationHours;
+
+    return CalorieEstimate(
+      calories: calories,
+      usedDefaultWeight: !hasValidWeight,
+      weightKg: resolvedWeight,
+      durationHours: durationHours,
+      met: safeMet,
+    );
+  }
+
   /// Formats a nullable calorie value for UI display (`"-"` when unavailable).
   static String format(double? calories, {bool estimated = false}) {
     if (calories == null || !calories.isFinite) {

@@ -52,7 +52,7 @@ final class VoiceCoachProvider
   }
 }
 
-String _$voiceCoachHash() => r'223a0b8d25c882850c2add6a68e2f6ed2c33435a';
+String _$voiceCoachHash() => r'e1c98862492392676c42663fd6c65372e5181273';
 
 /// Manages voice coaching mute state (default unmuted) and enforces speaking
 /// rules through [VoiceCoachingPolicy].

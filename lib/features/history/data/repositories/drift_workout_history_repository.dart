@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 
+import '../../../workout/data/datasources/static_exercise_catalog.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
 import '../../domain/entities/workout_session_record.dart';
 import '../../domain/repositories/workout_history_repository.dart';
@@ -24,6 +25,14 @@ class DriftWorkoutHistoryRepository implements WorkoutHistoryRepository {
     return '$ts-$salt';
   }
 
+  static String _humanizeSlug(String slug) {
+    final words = slug.split(RegExp(r'[_-]+')).where((w) => w.isNotEmpty);
+    if (words.isEmpty) return 'Workout';
+    return words
+        .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
+        .join(' ');
+  }
+
   @override
   Future<int> saveSession(NewWorkoutSession session) {
     final now = DateTime.now();
@@ -31,7 +40,7 @@ class DriftWorkoutHistoryRepository implements WorkoutHistoryRepository {
         .into(_database.workoutSessions)
         .insert(
           WorkoutSessionsCompanion.insert(
-            exerciseType: session.exercise.name,
+            exerciseType: session.storedExerciseType,
             startedAt: session.startedAt,
             endedAt: session.endedAt,
             reps: Value(session.reps),
@@ -77,14 +86,27 @@ class DriftWorkoutHistoryRepository implements WorkoutHistoryRepository {
   }
 
   WorkoutSessionRecord _toRecord(WorkoutSession row) {
-    final exercise = WorkoutExercise.values.firstWhere(
-      (value) => value.name == row.exerciseType,
-      orElse: () => WorkoutExercise.squat,
-    );
+    WorkoutExercise? matched;
+    for (final value in WorkoutExercise.values) {
+      if (value.name == row.exerciseType) {
+        matched = value;
+        break;
+      }
+    }
+
+    String? customId;
+    String? customName;
+    if (matched == null) {
+      final info = findExerciseInfoByKey(row.exerciseType);
+      customId = info?.id ?? row.exerciseType;
+      customName = info?.name ?? _humanizeSlug(row.exerciseType);
+    }
 
     return WorkoutSessionRecord(
       id: row.id,
-      exercise: exercise,
+      exercise: matched ?? WorkoutExercise.squat,
+      customExerciseId: customId,
+      customExerciseName: customName,
       startedAt: row.startedAt,
       endedAt: row.endedAt,
       reps: row.reps,

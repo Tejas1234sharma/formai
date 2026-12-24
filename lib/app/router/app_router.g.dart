@@ -10,21 +10,27 @@ part of 'app_router.dart';
 // ignore_for_file: type=lint, type=warning
 /// Provides the application [GoRouter] instance.
 ///
-/// Launches on [SplashScreen], then routes to Home (signed-in/guest) or Login.
+/// Launches on [SplashScreen], then morphs to Login (or gracefully fades to
+/// Home when signed in/guest). Intercepts Supabase OAuth callback deep links
+/// so `go_router` never throws `GoException: no routes for location`.
 
 @ProviderFor(appRouter)
 final appRouterProvider = AppRouterProvider._();
 
 /// Provides the application [GoRouter] instance.
 ///
-/// Launches on [SplashScreen], then routes to Home (signed-in/guest) or Login.
+/// Launches on [SplashScreen], then morphs to Login (or gracefully fades to
+/// Home when signed in/guest). Intercepts Supabase OAuth callback deep links
+/// so `go_router` never throws `GoException: no routes for location`.
 
 final class AppRouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
     with $Provider<GoRouter> {
   /// Provides the application [GoRouter] instance.
   ///
-  /// Launches on [SplashScreen], then routes to Home (signed-in/guest) or Login.
+  /// Launches on [SplashScreen], then morphs to Login (or gracefully fades to
+  /// Home when signed in/guest). Intercepts Supabase OAuth callback deep links
+  /// so `go_router` never throws `GoException: no routes for location`.
   AppRouterProvider._()
     : super(
         from: null,
@@ -58,4 +64,4 @@ final class AppRouterProvider
   }
 }
 
-String _$appRouterHash() => r'a0e6bbac0b1dde1b01e5fb95dd3a4783efcadb1a';
+String _$appRouterHash() => r'd47322c89c2fdb6e93f7b6bd46cdc52d0cb1bdfa';

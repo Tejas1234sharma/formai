@@ -145,8 +145,13 @@ class _SessionTile extends StatelessWidget {
   final WorkoutSessionRecord session;
   final VoidCallback onDelete;
 
-  IconData _exerciseIcon(WorkoutExercise exercise) {
-    return switch (exercise) {
+  IconData _exerciseIcon(WorkoutSessionRecord session) {
+    if (session.isCustomExercise) {
+      return session.plankDuration > Duration.zero
+          ? Icons.timer_outlined
+          : Icons.fitness_center;
+    }
+    return switch (session.exercise) {
       WorkoutExercise.squat => Icons.accessibility_new,
       WorkoutExercise.pushUp => Icons.fitness_center,
       WorkoutExercise.plank => Icons.timer_outlined,
@@ -165,7 +170,12 @@ class _SessionTile extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final timeText = DateFormat.jm().format(session.endedAt.toLocal());
-    final metricText = session.isPlank
+    final isHoldMetric =
+        session.isPlank ||
+        (session.isCustomExercise &&
+            session.reps == 0 &&
+            session.plankDuration > Duration.zero);
+    final metricText = isHoldMetric
         ? '${_formatDuration(session.plankDuration)} hold'
         : '${session.reps} ${session.reps == 1 ? 'rep' : 'reps'}';
     final durationText = _formatDuration(session.sessionDuration);
@@ -180,10 +190,10 @@ class _SessionTile extends StatelessWidget {
         leading: CircleAvatar(
           backgroundColor: colorScheme.primaryContainer,
           foregroundColor: colorScheme.onPrimaryContainer,
-          child: Icon(_exerciseIcon(session.exercise)),
+          child: Icon(_exerciseIcon(session)),
         ),
         title: Text(
-          session.exercise.label,
+          session.displayExerciseName,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text('$timeText · Session $durationText · $caloriesText'),

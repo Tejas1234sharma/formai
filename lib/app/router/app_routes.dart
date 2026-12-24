@@ -20,6 +20,9 @@ abstract final class AppRoutes {
   static const String exerciseDetailPath = ':exercise';
   static const String exerciseDetailName = 'exerciseDetail';
 
+  static const String exerciseTimerPath = 'timer';
+  static const String exerciseTimerName = 'exerciseTimer';
+
   static const String schedulePath = 'schedule';
   static const String scheduleName = 'schedule';
 

@@ -12,10 +12,19 @@ List<ExerciseInfo> exerciseCatalog(Ref ref) {
   return kDefaultExerciseCatalog;
 }
 
-/// Looks up detailed metadata for a specific [WorkoutExercise].
+/// Looks up detailed metadata for a specific live-tracked [WorkoutExercise].
 @riverpod
 ExerciseInfo exerciseInfo(Ref ref, WorkoutExercise exercise) {
   return ref
       .watch(exerciseCatalogProvider)
       .firstWhere((item) => item.exercise == exercise);
+}
+
+/// Looks up detailed metadata for any catalog exercise by `id` or enum `name`.
+@riverpod
+ExerciseInfo exerciseInfoByKey(Ref ref, String key) {
+  return ref.watch(exerciseCatalogProvider).firstWhere(
+    (item) => item.id == key || item.exercise?.name == key,
+    orElse: () => kDefaultExerciseCatalog.first,
+  );
 }

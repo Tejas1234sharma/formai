@@ -137,15 +137,17 @@ class HistorySummary {
       totalReps += session.reps;
       totalPlankSeconds += session.plankDuration.inSeconds;
 
-      switch (session.exercise) {
-        case WorkoutExercise.squat:
-          if (session.reps > maxSquats) maxSquats = session.reps;
-        case WorkoutExercise.pushUp:
-          if (session.reps > maxPushUps) maxPushUps = session.reps;
-        case WorkoutExercise.plank:
-          if (session.plankDuration.inSeconds > longestPlankSeconds) {
-            longestPlankSeconds = session.plankDuration.inSeconds;
-          }
+      if (!session.isCustomExercise) {
+        switch (session.exercise) {
+          case WorkoutExercise.squat:
+            if (session.reps > maxSquats) maxSquats = session.reps;
+          case WorkoutExercise.pushUp:
+            if (session.reps > maxPushUps) maxPushUps = session.reps;
+          case WorkoutExercise.plank:
+            if (session.plankDuration.inSeconds > longestPlankSeconds) {
+              longestPlankSeconds = session.plankDuration.inSeconds;
+            }
+        }
       }
 
       final localEnded = session.endedAt.toLocal();

@@ -16,6 +16,7 @@ class SyncWorkoutSession {
     this.caloriesBurned,
     this.caloriesEstimated = false,
     this.synced = false,
+    this.exerciseTypeKey,
   });
 
   final int? localId;
@@ -30,6 +31,11 @@ class SyncWorkoutSession {
   final bool caloriesEstimated;
   final DateTime updatedAt;
   final bool synced;
+
+  /// Exact `exercise_type` string preserving non-camera timer exercise IDs.
+  final String? exerciseTypeKey;
+
+  String get storedExerciseType => exerciseTypeKey ?? exercise.name;
 }
 
 /// Platform-neutral profile payload transferred during cloud sync.

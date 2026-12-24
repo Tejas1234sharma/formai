@@ -66,7 +66,7 @@ class DriftLocalSyncStore implements LocalSyncStore {
           .into(_database.workoutSessions)
           .insert(
             db.WorkoutSessionsCompanion.insert(
-              exerciseType: remote.exercise.name,
+              exerciseType: remote.storedExerciseType,
               startedAt: remote.startedAt.toLocal(),
               endedAt: remote.endedAt.toLocal(),
               reps: Value(remote.reps),
@@ -84,7 +84,7 @@ class DriftLocalSyncStore implements LocalSyncStore {
             ..where((row) => row.id.equals(existing.id)))
           .write(
             db.WorkoutSessionsCompanion(
-              exerciseType: Value(remote.exercise.name),
+              exerciseType: Value(remote.storedExerciseType),
               startedAt: Value(remote.startedAt.toLocal()),
               endedAt: Value(remote.endedAt.toLocal()),
               reps: Value(remote.reps),
@@ -160,13 +160,14 @@ class DriftLocalSyncStore implements LocalSyncStore {
   }
 
   SyncWorkoutSession _mapSession(db.WorkoutSession row) {
+    final matched = WorkoutExercise.values.where(
+      (e) => e.name == row.exerciseType,
+    );
     return SyncWorkoutSession(
       localId: row.id,
       clientId: row.clientId ?? '',
-      exercise: WorkoutExercise.values.firstWhere(
-        (e) => e.name == row.exerciseType,
-        orElse: () => WorkoutExercise.squat,
-      ),
+      exercise: matched.isNotEmpty ? matched.first : WorkoutExercise.squat,
+      exerciseTypeKey: matched.isEmpty ? row.exerciseType : null,
       startedAt: row.startedAt,
       endedAt: row.endedAt,
       reps: row.reps,

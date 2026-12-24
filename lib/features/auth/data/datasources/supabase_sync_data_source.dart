@@ -24,7 +24,7 @@ class SupabaseSyncDataSource implements RemoteSyncDataSource {
         {
           'user_id': userId,
           'client_id': s.clientId,
-          'exercise_type': s.exercise.name,
+          'exercise_type': s.storedExerciseType,
           'started_at': s.startedAt.toUtc().toIso8601String(),
           'ended_at': s.endedAt.toUtc().toIso8601String(),
           'reps': s.reps,
@@ -53,22 +53,26 @@ class SupabaseSyncDataSource implements RemoteSyncDataSource {
 
     return [
       for (final raw in rows)
-        SyncWorkoutSession(
-          clientId: raw['client_id'] as String,
-          exercise: WorkoutExercise.values.firstWhere(
-            (e) => e.name == raw['exercise_type'],
-            orElse: () => WorkoutExercise.squat,
-          ),
-          startedAt: DateTime.parse(raw['started_at'] as String).toLocal(),
-          endedAt: DateTime.parse(raw['ended_at'] as String).toLocal(),
-          reps: (raw['reps'] as num).toInt(),
-          plankDurationSec: (raw['plank_duration_sec'] as num).toInt(),
-          sessionDurationSec: (raw['session_duration_sec'] as num).toInt(),
-          caloriesBurned: (raw['calories_burned'] as num?)?.toDouble(),
-          caloriesEstimated: (raw['calories_estimated'] as bool?) ?? false,
-          updatedAt: DateTime.parse(raw['updated_at'] as String).toLocal(),
-          synced: true,
-        ),
+        () {
+          final rawType = raw['exercise_type'] as String;
+          final matched = WorkoutExercise.values.where(
+            (e) => e.name == rawType,
+          );
+          return SyncWorkoutSession(
+            clientId: raw['client_id'] as String,
+            exercise: matched.isNotEmpty ? matched.first : WorkoutExercise.squat,
+            exerciseTypeKey: matched.isEmpty ? rawType : null,
+            startedAt: DateTime.parse(raw['started_at'] as String).toLocal(),
+            endedAt: DateTime.parse(raw['ended_at'] as String).toLocal(),
+            reps: (raw['reps'] as num).toInt(),
+            plankDurationSec: (raw['plank_duration_sec'] as num).toInt(),
+            sessionDurationSec: (raw['session_duration_sec'] as num).toInt(),
+            caloriesBurned: (raw['calories_burned'] as num?)?.toDouble(),
+            caloriesEstimated: (raw['calories_estimated'] as bool?) ?? false,
+            updatedAt: DateTime.parse(raw['updated_at'] as String).toLocal(),
+            synced: true,
+          );
+        }(),
     ];
   }
 

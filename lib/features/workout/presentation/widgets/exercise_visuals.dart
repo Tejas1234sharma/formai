@@ -14,6 +14,23 @@ abstract final class ExerciseVisuals {
     };
   }
 
+  static IconData iconForCategory(ExerciseCategory category) {
+    return switch (category) {
+      ExerciseCategory.chest => Icons.fitness_center_rounded,
+      ExerciseCategory.legs => Icons.directions_run_rounded,
+      ExerciseCategory.core => Icons.self_improvement_rounded,
+      ExerciseCategory.arms => Icons.sports_martial_arts_rounded,
+      ExerciseCategory.cardio => Icons.bolt_rounded,
+      ExerciseCategory.stretching => Icons.spa_outlined,
+    };
+  }
+
+  static IconData iconForInfo(ExerciseInfo info) {
+    final tracked = info.exercise;
+    if (tracked != null) return iconFor(tracked);
+    return iconForCategory(info.category);
+  }
+
   static Color difficultyColor(
     ExerciseDifficulty difficulty,
     ColorScheme colorScheme,

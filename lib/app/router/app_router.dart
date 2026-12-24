@@ -12,8 +12,9 @@ import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/pose/presentation/screens/camera_preview_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/schedule/presentation/screens/schedule_screen.dart';
-import '../../features/workout/domain/entities/workout_exercise.dart';
+import '../../features/workout/data/datasources/static_exercise_catalog.dart';
 import '../../features/workout/presentation/screens/exercise_detail_screen.dart';
+import '../../features/workout/presentation/screens/guided_exercise_timer_screen.dart';
 import '../../features/workout/presentation/screens/workout_home_screen.dart';
 import '../../features/workout/presentation/screens/workouts_library_screen.dart';
 import 'app_routes.dart';
@@ -157,6 +158,34 @@ GoRouter appRouter(Ref ref) {
           child: const CameraPreviewScreen(),
         ),
       ),
+      GoRoute(
+        path: '${AppRoutes.workoutPath}/${AppRoutes.exerciseDetailPath}',
+        name: AppRoutes.exerciseDetailName,
+        pageBuilder: (context, state) {
+          final key = state.pathParameters['exercise'] ?? 'squat';
+          final info =
+              findExerciseInfoByKey(key) ?? kDefaultExerciseCatalog.first;
+          return _slideFadePage(
+            state: state,
+            child: ExerciseDetailScreen(info: info),
+          );
+        },
+        routes: [
+          GoRoute(
+            path: AppRoutes.exerciseTimerPath,
+            name: AppRoutes.exerciseTimerName,
+            pageBuilder: (context, state) {
+              final key = state.pathParameters['exercise'] ?? 'lunges';
+              final info =
+                  findExerciseInfoByKey(key) ?? kDefaultExerciseCatalog.first;
+              return _slideFadePage(
+                state: state,
+                child: GuidedExerciseTimerScreen(info: info),
+              );
+            },
+          ),
+        ],
+      ),
       StatefulShellRoute(
         navigatorContainerBuilder: (context, navigationShell, children) {
           return AnimatedBranchContainer(
@@ -184,21 +213,6 @@ GoRouter appRouter(Ref ref) {
                       state: state,
                       child: const ScheduleScreen(),
                     ),
-                  ),
-                  GoRoute(
-                    path: AppRoutes.exerciseDetailPath,
-                    name: AppRoutes.exerciseDetailName,
-                    pageBuilder: (context, state) {
-                      final name = state.pathParameters['exercise'];
-                      final exercise = WorkoutExercise.values.firstWhere(
-                        (item) => item.name == name,
-                        orElse: () => WorkoutExercise.squat,
-                      );
-                      return _slideFadePage(
-                        state: state,
-                        child: ExerciseDetailScreen(exercise: exercise),
-                      );
-                    },
                   ),
                 ],
               ),
