@@ -5,7 +5,8 @@ enum WorkoutExercise {
   plank,
   lunges,
   jumpingJacks,
-  highKnees;
+  highKnees,
+  mountainClimbers;
 
   /// Human-readable exercise name.
   String get label => switch (this) {
@@ -15,5 +16,6 @@ enum WorkoutExercise {
     WorkoutExercise.lunges => 'Lunges',
     WorkoutExercise.jumpingJacks => 'Jumping Jacks',
     WorkoutExercise.highKnees => 'High Knees',
+    WorkoutExercise.mountainClimbers => 'Mountain Climbers',
   };
 }

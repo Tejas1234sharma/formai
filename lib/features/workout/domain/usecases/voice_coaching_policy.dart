@@ -4,6 +4,8 @@ import '../entities/jumping_jacks_form_check.dart';
 import '../entities/jumping_jacks_state.dart';
 import '../entities/lunges_form_check.dart';
 import '../entities/lunges_state.dart';
+import '../entities/mountain_climbers_form_check.dart';
+import '../entities/mountain_climbers_state.dart';
 import '../entities/plank_state.dart';
 import '../entities/push_up_form_check.dart';
 import '../entities/push_up_state.dart';
@@ -40,6 +42,7 @@ class VoiceCoachingPolicy {
   int _lastLungesReps = 0;
   int _lastJumpingJacksReps = 0;
   int _lastHighKneesReps = 0;
+  int _lastMountainClimbersReps = 0;
   int _lastPlankMilestone = 0;
 
   String? _lastCue;
@@ -350,6 +353,64 @@ class VoiceCoachingPolicy {
     await _handleCue(cue, cooldown: cooldown, now: timestamp);
   }
 
+  /// Processes a new mountain climbers tracker snapshot.
+  Future<void> handleMountainClimbers(
+    MountainClimbersSnapshot snapshot, {
+    DateTime? now,
+  }) async {
+    final timestamp = now ?? DateTime.now();
+
+    if (snapshot.voiceEvent == MountainClimbersSetupVoiceEvent.startCountdown) {
+      _lastCue = null;
+      await _speakImmediate('Perfect form. Starting in 3, 2, 1, go');
+      return;
+    }
+    if (snapshot.voiceEvent ==
+        MountainClimbersSetupVoiceEvent.cancelCountdown) {
+      _lastCue = null;
+      await coach.stop();
+      return;
+    }
+
+    if (snapshot.setupPhase == MountainClimbersSetupPhase.readyCountdown) {
+      return;
+    }
+
+    if (snapshot.setupPhase == MountainClimbersSetupPhase.checkingForm) {
+      final setupCue = snapshot.formCheck?.firstFailingCue;
+      final isNoPerson = setupCue == 'Step into frame';
+      await _handleCue(
+        setupCue,
+        cooldown: isNoPerson ? noPersonCooldown : cueCooldown,
+        now: timestamp,
+      );
+      return;
+    }
+
+    if (snapshot.repCount < _lastMountainClimbersReps) {
+      _lastMountainClimbersReps = snapshot.repCount;
+    } else if (snapshot.repCount > _lastMountainClimbersReps) {
+      _lastMountainClimbersReps = snapshot.repCount;
+      _lastCue = null;
+      await _speakImmediate(numberToWord(snapshot.repCount));
+      return;
+    }
+
+    final cue = switch (snapshot.feedback) {
+      MountainClimbersFeedback.kneeToChest => 'Knee to chest',
+      MountainClimbersFeedback.notInPosition => 'Get into plank position',
+      MountainClimbersFeedback.noPerson => 'Step into frame',
+      MountainClimbersFeedback.ready ||
+      MountainClimbersFeedback.goodForm ||
+      MountainClimbersFeedback.repCounted => null,
+    };
+
+    final cooldown = snapshot.feedback == MountainClimbersFeedback.noPerson
+        ? noPersonCooldown
+        : cueCooldown;
+    await _handleCue(cue, cooldown: cooldown, now: timestamp);
+  }
+
   /// Stops speech and resets transition state when switching exercises.
   Future<void> onExerciseChanged() async {
     _lastCue = null;
@@ -372,6 +433,8 @@ class VoiceCoachingPolicy {
         _lastJumpingJacksReps = 0;
       case WorkoutExercise.highKnees:
         _lastHighKneesReps = 0;
+      case WorkoutExercise.mountainClimbers:
+        _lastMountainClimbersReps = 0;
     }
     await coach.stop();
   }

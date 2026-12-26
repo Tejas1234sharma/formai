@@ -26,12 +26,12 @@ ExerciseInfo? findExerciseInfoByKey(String key) {
 
 /// Complete Kinetiq V2 exercise library (36 exercises across 6 categories).
 ///
-/// Only Squat, Push-up, Plank, Lunges, Jumping Jacks, and High Knees have live
-/// camera tracking enabled (`exercise != null`). All other exercises run via
-/// the guided timer screen with voice cues and MET-based calorie logging.
+/// Only Squat, Push-up, Plank, Lunges, Jumping Jacks, High Knees, and Mountain
+/// Climbers have live camera tracking enabled (`exercise != null`). All other
+/// exercises run via the guided timer screen with voice cues and MET logging.
 const List<ExerciseInfo> kDefaultExerciseCatalog = [
   // ---------------------------------------------------------------------------
-  // CAMERA-TRACKED EXERCISES (6)
+  // CAMERA-TRACKED EXERCISES (7)
   // ---------------------------------------------------------------------------
   ExerciseInfo(
     id: 'squat',
@@ -295,6 +295,50 @@ const List<ExerciseInfo> kDefaultExerciseCatalog = [
     thresholdText: 'Knee up: knee y ≤ hip y · Re-arm deadband below hip',
     cameraTip:
         'Front view, portrait mode: place your phone in front of you, 2–3 meters away, so your full body is visible.',
+  ),
+  ExerciseInfo(
+    id: 'mountain_climbers',
+    exercise: WorkoutExercise.mountainClimbers,
+    name: 'Mountain Climbers',
+    category: ExerciseCategory.cardio,
+    tagline: 'Fast-paced plank cardio that lights up core and lungs',
+    description:
+        'An athletic conditioning drill blending plank shoulder endurance with rapid knee drives.',
+    targetMuscles: ['Core', 'Shoulders', 'Cardio'],
+    difficulty: ExerciseDifficulty.intermediate,
+    equipment: ExerciseEquipment.mat,
+    met: 8.0,
+    estimatedCaloriesPerMinute: 9,
+    defaultSets: 3,
+    defaultDurationSeconds: 30,
+    defaultRestSeconds: 30,
+    steps: [
+      'Begin in a strong high plank with hands stacked directly under shoulders.',
+      'Keep hips flat and gaze down between your thumbs.',
+      'Drive your right knee swiftly forward toward your chest.',
+      'Swap legs quickly so the left knee drives forward while the right extends.',
+      'Keep a steady brisk pace while shoulders stay directly above wrists.',
+    ],
+    commonMistakes: [
+      'Letting hips bounce high up into a downward-dog shape.',
+      'Drifting shoulders far behind the hands.',
+      'Holding breath during fast intervals.',
+    ],
+    formTips: [
+      'Start at a crisp marching speed before accelerating.',
+      'Land softly on the balls of your feet.',
+      'Keep steady rhythmic breathing throughout.',
+    ],
+    formChecks: [
+      'Pre-start checklist: full body horizontal in side view, shoulders above wrists, and body roughly straight (≥ 155°).',
+      'Counts each alternating knee drive when knee angle < 90° (left = 1, right = 2).',
+      'Same leg must extend past 140° before counting again.',
+      'Half-rep rejection cues "Knee to chest" when extending back early.',
+    ],
+    trackedJoints: 'Shoulder · Wrist · Hip · Knee · Ankle (side view)',
+    thresholdText: 'Knee in < 90° · Extended > 140° · Body straight ≥ 155°',
+    cameraTip:
+        'Side view, portrait mode: place your phone at floor level or slightly raised, 2–3 meters away, so your full horizontal body is visible.',
   ),
 
   // ---------------------------------------------------------------------------
@@ -976,39 +1020,6 @@ const List<ExerciseInfo> kDefaultExerciseCatalog = [
   // ---------------------------------------------------------------------------
   // CARDIO (7)
   // ---------------------------------------------------------------------------
-  ExerciseInfo(
-    id: 'mountain_climbers',
-    name: 'Mountain Climbers',
-    category: ExerciseCategory.cardio,
-    tagline: 'Fast-paced plank cardio that lights up core and lungs',
-    description:
-        'An athletic conditioning drill blending plank shoulder endurance with rapid knee drives.',
-    targetMuscles: ['Core', 'Shoulders', 'Cardio'],
-    difficulty: ExerciseDifficulty.intermediate,
-    equipment: ExerciseEquipment.mat,
-    met: 8.0,
-    estimatedCaloriesPerMinute: 9,
-    defaultSets: 3,
-    defaultDurationSeconds: 30,
-    defaultRestSeconds: 30,
-    steps: [
-      'Begin in a strong high plank with hands stacked directly under shoulders.',
-      'Keep hips flat and gaze down between your thumbs.',
-      'Drive your right knee swiftly forward toward your chest.',
-      'Swap legs quickly so the left knee drives forward while the right extends.',
-      'Keep a steady brisk pace while shoulders stay directly above wrists.',
-    ],
-    commonMistakes: [
-      'Letting hips bounce high up into a downward-dog shape.',
-      'Drifting shoulders far behind the hands.',
-      'Holding breath during fast intervals.',
-    ],
-    formTips: [
-      'Start at a crisp marching speed before accelerating.',
-      'Land softly on the balls of your feet.',
-      'Keep steady rhythmic breathing throughout.',
-    ],
-  ),
   ExerciseInfo(
     id: 'burpees',
     name: 'Burpees',

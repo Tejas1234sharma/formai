@@ -6,6 +6,7 @@ import '../../data/datasources/speak_voice_coach.dart';
 import '../../domain/entities/high_knees_state.dart';
 import '../../domain/entities/jumping_jacks_state.dart';
 import '../../domain/entities/lunges_state.dart';
+import '../../domain/entities/mountain_climbers_state.dart';
 import '../../domain/entities/plank_state.dart';
 import '../../domain/entities/push_up_state.dart';
 import '../../domain/entities/squat_state.dart';
@@ -76,6 +77,11 @@ class VoiceCoachingController extends _$VoiceCoachingController {
   /// Evaluates a new high knees snapshot for setup cues, countdown, or reps.
   void onHighKneesUpdate(HighKneesSnapshot snapshot) {
     unawaited(_policy.handleHighKnees(snapshot));
+  }
+
+  /// Evaluates a new mountain climbers snapshot for cues, countdown, or reps.
+  void onMountainClimbersUpdate(MountainClimbersSnapshot snapshot) {
+    unawaited(_policy.handleMountainClimbers(snapshot));
   }
 
   /// Stops speech immediately when switching exercises.

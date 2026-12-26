@@ -14,11 +14,13 @@ import '../../../profile/presentation/providers/profile_providers.dart';
 import '../../../workout/domain/entities/high_knees_form_check.dart';
 import '../../../workout/domain/entities/jumping_jacks_form_check.dart';
 import '../../../workout/domain/entities/lunges_form_check.dart';
+import '../../../workout/domain/entities/mountain_climbers_form_check.dart';
 import '../../../workout/domain/entities/push_up_form_check.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
 import '../../../workout/presentation/providers/high_knees_tracker_controller.dart';
 import '../../../workout/presentation/providers/jumping_jacks_tracker_controller.dart';
 import '../../../workout/presentation/providers/lunges_tracker_controller.dart';
+import '../../../workout/presentation/providers/mountain_climbers_tracker_controller.dart';
 import '../../../workout/presentation/providers/plank_tracker_controller.dart';
 import '../../../workout/presentation/providers/push_up_tracker_controller.dart';
 import '../../../workout/presentation/providers/squat_tracker_controller.dart';
@@ -30,6 +32,8 @@ import '../../../workout/presentation/widgets/jumping_jacks_form_checklist_overl
 import '../../../workout/presentation/widgets/jumping_jacks_hud_overlay.dart';
 import '../../../workout/presentation/widgets/lunges_form_checklist_overlay.dart';
 import '../../../workout/presentation/widgets/lunges_hud_overlay.dart';
+import '../../../workout/presentation/widgets/mountain_climbers_form_checklist_overlay.dart';
+import '../../../workout/presentation/widgets/mountain_climbers_hud_overlay.dart';
 import '../../../workout/presentation/widgets/plank_hud_overlay.dart';
 import '../../../workout/presentation/widgets/pose_setup_tutorial.dart';
 import '../../../workout/presentation/widgets/push_up_debug_overlay.dart';
@@ -128,6 +132,9 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
       case WorkoutExercise.highKnees:
         reps = ref.read(highKneesTrackerControllerProvider).repCount;
         summaryText = '$reps ${reps == 1 ? 'rep' : 'reps'}';
+      case WorkoutExercise.mountainClimbers:
+        reps = ref.read(mountainClimbersTrackerControllerProvider).repCount;
+        summaryText = '$reps ${reps == 1 ? 'rep' : 'reps'}';
     }
 
     final hasActivity = selected == WorkoutExercise.plank
@@ -187,6 +194,8 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
         ref.read(jumpingJacksTrackerControllerProvider.notifier).reset();
       case WorkoutExercise.highKnees:
         ref.read(highKneesTrackerControllerProvider.notifier).reset();
+      case WorkoutExercise.mountainClimbers:
+        ref.read(mountainClimbersTrackerControllerProvider.notifier).reset();
     }
     voiceController.onReset(selected);
     _sessionStartedAt = DateTime.now();
@@ -303,6 +312,13 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
           voiceController.onHighKneesUpdate(
             ref.read(highKneesTrackerControllerProvider),
           );
+        case WorkoutExercise.mountainClimbers:
+          ref
+              .read(mountainClimbersTrackerControllerProvider.notifier)
+              .updatePose(next);
+          voiceController.onMountainClimbersUpdate(
+            ref.read(mountainClimbersTrackerControllerProvider),
+          );
       }
     });
 
@@ -315,6 +331,9 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     final lungesState = ref.watch(lungesTrackerControllerProvider);
     final jumpingJacksState = ref.watch(jumpingJacksTrackerControllerProvider);
     final highKneesState = ref.watch(highKneesTrackerControllerProvider);
+    final mountainClimbersState = ref.watch(
+      mountainClimbersTrackerControllerProvider,
+    );
     final isMuted = ref.watch(voiceCoachingControllerProvider);
     final controller = ref.read(cameraPreviewControllerProvider.notifier);
     final selectedExerciseController = ref.read(
@@ -329,6 +348,9 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     );
     final highKneesController = ref.read(
       highKneesTrackerControllerProvider.notifier,
+    );
+    final mountainClimbersController = ref.read(
+      mountainClimbersTrackerControllerProvider.notifier,
     );
     final voiceController = ref.read(voiceCoachingControllerProvider.notifier);
 
@@ -466,6 +488,21 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                   ),
                 _ => null,
               },
+              WorkoutExercise.mountainClimbers => switch (mountainClimbersState
+                  .setupPhase) {
+                MountainClimbersSetupPhase.checkingForm
+                    when mountainClimbersState.formCheck != null =>
+                  MountainClimbersFormChecklistOverlay(
+                    formCheck: mountainClimbersState.formCheck!,
+                    holdProgress: mountainClimbersState.holdProgress,
+                  ),
+                MountainClimbersSetupPhase.readyCountdown
+                    when mountainClimbersState.countdownSeconds != null =>
+                  MountainClimbersCountdownOverlay(
+                    seconds: mountainClimbersState.countdownSeconds!,
+                  ),
+                _ => null,
+              },
               WorkoutExercise.squat || WorkoutExercise.plank => null,
             },
             bottomHud: switch (selectedExercise) {
@@ -515,6 +552,14 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                   _sessionStartedAt = DateTime.now();
                   highKneesController.reset();
                   voiceController.onReset(WorkoutExercise.highKnees);
+                },
+              ),
+              WorkoutExercise.mountainClimbers => MountainClimbersHudOverlay(
+                snapshot: mountainClimbersState,
+                onReset: () {
+                  _sessionStartedAt = DateTime.now();
+                  mountainClimbersController.reset();
+                  voiceController.onReset(WorkoutExercise.mountainClimbers);
                 },
               ),
             },

@@ -54,6 +54,9 @@ abstract final class CalorieCalculator {
   /// MET value for high knees.
   static const double highKneesMet = 8.5;
 
+  /// MET value for mountain climbers.
+  static const double mountainClimbersMet = 8.0;
+
   /// Returns the MET value for [exercise].
   static double metFor(WorkoutExercise exercise) {
     return switch (exercise) {
@@ -63,6 +66,7 @@ abstract final class CalorieCalculator {
       WorkoutExercise.lunges => lungesMet,
       WorkoutExercise.jumpingJacks => jumpingJacksMet,
       WorkoutExercise.highKnees => highKneesMet,
+      WorkoutExercise.mountainClimbers => mountainClimbersMet,
     };
   }
 

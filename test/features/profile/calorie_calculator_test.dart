@@ -59,6 +59,15 @@ void main() {
       expect(knees.met, 8.5);
       expect(knees.calories, closeTo(680.0, 0.0001));
       expect(knees.usedDefaultWeight, isFalse);
+
+      final climbers = CalorieCalculator.calculate(
+        exercise: WorkoutExercise.mountainClimbers,
+        weightKg: 80,
+        sessionDuration: const Duration(hours: 1),
+      );
+      expect(climbers.met, 8.0);
+      expect(climbers.calories, closeTo(640.0, 0.0001));
+      expect(climbers.usedDefaultWeight, isFalse);
     });
 
     test('falls back to 70 kg default weight and marks estimated', () {

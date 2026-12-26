@@ -220,6 +220,15 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.byKey(const ValueKey('quick-start-highKnees')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('quick-start-mountainClimbers')),
+      120,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(
+      find.byKey(const ValueKey('quick-start-mountainClimbers')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Profile weekly goal stepper updates and persists goal', (

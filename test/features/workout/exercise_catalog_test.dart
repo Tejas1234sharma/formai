@@ -40,7 +40,7 @@ void main() {
       }
     });
 
-    test('marks only the 6 camera-tracked exercises as camera tracked', () {
+    test('marks only the 7 camera-tracked exercises as camera tracked', () {
       final cameraExercises = kDefaultExerciseCatalog
           .where((e) => e.isCameraTracked)
           .map((e) => e.id)
@@ -52,6 +52,7 @@ void main() {
         'lunges',
         'jumping_jacks',
         'high_knees',
+        'mountain_climbers',
       });
     });
 
@@ -252,6 +253,33 @@ void main() {
       expect(summary.personalBests.maxHighKnees, 50);
       expect(summary.streak.currentStreak, 1);
       expect(summary.weeklyCalories, closeTo(20.0, 0.001));
+    });
+    test('mountain climbers sessions contribute to personal bests, totals, and streaks', () {
+      final today = DateTime(2026, 12, 26, 14, 30);
+      final sessions = [
+        WorkoutSessionRecord(
+          id: 13,
+          exercise: WorkoutExercise.mountainClimbers,
+          startedAt: today,
+          endedAt: today.add(const Duration(minutes: 2)),
+          reps: 44,
+          plankDuration: Duration.zero,
+          sessionDuration: const Duration(minutes: 2),
+          caloriesBurned: 19.0,
+          synced: false,
+          updatedAt: today,
+        ),
+      ];
+
+      final summary = HistorySummary.fromSessions(
+        sessions,
+        referenceDate: today,
+      );
+      expect(summary.totalWorkouts, 1);
+      expect(summary.totalReps, 44);
+      expect(summary.personalBests.maxMountainClimbers, 44);
+      expect(summary.streak.currentStreak, 1);
+      expect(summary.weeklyCalories, closeTo(19.0, 0.001));
     });
   });
 }

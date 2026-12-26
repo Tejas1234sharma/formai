@@ -33,6 +33,7 @@ class PersonalBests {
     this.maxLunges = 0,
     this.maxJumpingJacks = 0,
     this.maxHighKnees = 0,
+    this.maxMountainClimbers = 0,
   });
 
   final int maxSquats;
@@ -41,6 +42,7 @@ class PersonalBests {
   final int maxLunges;
   final int maxJumpingJacks;
   final int maxHighKnees;
+  final int maxMountainClimbers;
 }
 
 /// Sessions grouped under a single calendar day.
@@ -135,6 +137,7 @@ class HistorySummary {
     var maxLunges = 0;
     var maxJumpingJacks = 0;
     var maxHighKnees = 0;
+    var maxMountainClimbers = 0;
     var weeklyCaloriesSum = 0.0;
     var hasWeeklyCalories = false;
     var hasEstimatedWeeklyCalories = false;
@@ -162,6 +165,10 @@ class HistorySummary {
             if (session.reps > maxJumpingJacks) maxJumpingJacks = session.reps;
           case WorkoutExercise.highKnees:
             if (session.reps > maxHighKnees) maxHighKnees = session.reps;
+          case WorkoutExercise.mountainClimbers:
+            if (session.reps > maxMountainClimbers) {
+              maxMountainClimbers = session.reps;
+            }
         }
       }
 
@@ -245,6 +252,7 @@ class HistorySummary {
         maxLunges: maxLunges,
         maxJumpingJacks: maxJumpingJacks,
         maxHighKnees: maxHighKnees,
+        maxMountainClimbers: maxMountainClimbers,
       ),
       groupedByDay: List.unmodifiable(groupedByDay),
     );
