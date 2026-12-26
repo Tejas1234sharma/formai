@@ -1,11 +1,15 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/motion.dart';
 import '../../domain/entities/workout_exercise.dart';
+import '../providers/exercise_catalog_provider.dart';
+import 'exercise_video_card.dart';
 
 /// Compact, dismissible tutorial banner shown near the top of `/pose` so users
 /// know exactly how to place the phone for each exercise.
-class PoseSetupTutorialBanner extends StatelessWidget {
+class PoseSetupTutorialBanner extends ConsumerWidget {
   const PoseSetupTutorialBanner({
     required this.exercise,
     required this.onDismiss,
@@ -20,11 +24,13 @@ class PoseSetupTutorialBanner extends StatelessWidget {
       WorkoutExercise.squat => 'Portrait · Side or 3/4 view',
       WorkoutExercise.pushUp => 'Portrait · Side view, phone on floor',
       WorkoutExercise.plank => 'Portrait · Side view, full body in frame',
+      WorkoutExercise.lunges => 'Portrait · Side view, 2–3m away',
     };
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final info = ref.watch(exerciseInfoProvider(exercise));
     return DecoratedBox(
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.62),
@@ -70,6 +76,22 @@ class PoseSetupTutorialBanner extends StatelessWidget {
                   ),
                 ),
                 IconButton(
+                  key: const ValueKey('pose-banner-video-button'),
+                  onPressed: () => showExerciseVideoSheet(context, info),
+                  tooltip: 'Watch video guide',
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    minHeight: 28,
+                  ),
+                  icon: const Icon(
+                    Icons.play_circle_outline_rounded,
+                    color: AppColors.accent,
+                    size: 18,
+                  ),
+                ),
+                IconButton(
                   onPressed: onDismiss,
                   tooltip: 'Hide setup tip',
                   visualDensity: VisualDensity.compact,
@@ -109,7 +131,7 @@ Future<void> showPoseSetupTutorialSheet(
   );
 }
 
-class _PoseSetupSheetContent extends StatelessWidget {
+class _PoseSetupSheetContent extends ConsumerWidget {
   const _PoseSetupSheetContent({required this.exercise});
 
   final WorkoutExercise exercise;
@@ -131,6 +153,11 @@ class _PoseSetupSheetContent extends StatelessWidget {
         'Step 2–3 meters back so your full body fits side-on in frame.',
         'Keep shoulder, hip, and ankle aligned (< 10° bend) so the timer runs.',
       ],
+      WorkoutExercise.lunges => const [
+        'Place your phone at your side, upright in portrait mode, 2–3 meters away.',
+        'Stand in side view so your full body stays clearly visible in frame.',
+        'Keep torso upright, front knee over ankle, and lower your back knee.',
+      ],
     };
   }
 
@@ -140,11 +167,14 @@ class _PoseSetupSheetContent extends StatelessWidget {
       WorkoutExercise.pushUp => 'Tracked: Shoulder · Elbow · Wrist (< 90° depth)',
       WorkoutExercise.plank =>
         'Tracked: Shoulder · Hip · Ankle (< 10° deviation)',
+      WorkoutExercise.lunges =>
+        'Tracked: Front Hip · Knee · Ankle (≤ 100° depth)',
     };
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final info = ref.watch(exerciseInfoProvider(exercise));
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final tips = _tips(exercise);
@@ -217,6 +247,20 @@ class _PoseSetupSheetContent extends StatelessWidget {
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
+              child: OutlinedButton.icon(
+                key: const ValueKey('pose-setup-watch-video-button'),
+                onPressed: () => showExerciseVideoSheet(context, info),
+                icon: const Icon(
+                  Icons.play_circle_outline_rounded,
+                  color: AppColors.accent,
+                  size: 20,
+                ),
+                label: const Text('Watch Video Guide'),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: const Text('Got it'),
@@ -270,7 +314,9 @@ class _SetupDiagramPainter extends CustomPainter {
     final phoneRect = Rect.fromCenter(
       center: Offset(
         size.width * 0.14,
-        exercise == WorkoutExercise.squat ? size.height * 0.50 : floorY - 16,
+        exercise == WorkoutExercise.squat || exercise == WorkoutExercise.lunges
+            ? size.height * 0.50
+            : floorY - 16,
       ),
       width: 14,
       height: 26,
@@ -351,6 +397,27 @@ class _SetupDiagramPainter extends CustomPainter {
         canvas.drawLine(shoulder, hip, highlightPaint);
         canvas.drawLine(hip, ankle, highlightPaint);
         for (final pt in [shoulder, hip, ankle]) {
+          canvas.drawCircle(pt, 5.5, jointPaint);
+        }
+
+      case WorkoutExercise.lunges:
+        final head = Offset(size.width * 0.55, size.height * 0.22);
+        final shoulder = Offset(size.width * 0.55, size.height * 0.34);
+        final hip = Offset(size.width * 0.55, size.height * 0.54);
+        final frontKnee = Offset(size.width * 0.41, size.height * 0.56);
+        final frontAnkle = Offset(size.width * 0.41, floorY);
+        final backKnee = Offset(size.width * 0.61, floorY - 12);
+        final backAnkle = Offset(size.width * 0.72, floorY - 2);
+
+        canvas.drawCircle(head, 10, bodyPaint..style = PaintingStyle.stroke);
+        canvas.drawLine(shoulder, hip, bodyPaint);
+        // Back leg.
+        canvas.drawLine(hip, backKnee, bodyPaint);
+        canvas.drawLine(backKnee, backAnkle, bodyPaint);
+        // Front leg highlighted.
+        canvas.drawLine(hip, frontKnee, highlightPaint);
+        canvas.drawLine(frontKnee, frontAnkle, highlightPaint);
+        for (final pt in [hip, frontKnee, frontAnkle]) {
           canvas.drawCircle(pt, 5.5, jointPaint);
         }
     }

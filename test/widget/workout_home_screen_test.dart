@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('lists 36 exercises and marks only Squat/Push-up/Plank with AI camera badge', (
+  testWidgets('lists 36 exercises and marks Squat/Push-up/Plank/Lunges with AI camera badge', (
     tester,
   ) async {
     final container = createContainer();
@@ -86,6 +86,12 @@ void main() {
     expect(find.byKey(const ValueKey('camera-badge-squat')), findsOneWidget);
     expect(find.byKey(const ValueKey('camera-badge-push_up')), findsOneWidget);
     expect(find.byKey(const ValueKey('camera-badge-plank')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('camera-badge-lunges')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.byKey(const ValueKey('camera-badge-lunges')), findsOneWidget);
 
     // Search for a non-camera exercise and verify no AI camera badge appears.
     await tester.enterText(
@@ -227,7 +233,7 @@ void main() {
   );
 
   testWidgets(
-    'tapping non-camera exercise shows Start Timer and opens guided timer',
+    'tapping Lunges shows AI badge and Start with Camera pre-selects Lunges',
     (tester) async {
       final container = createContainer();
       addTearDown(container.dispose);
@@ -239,10 +245,42 @@ void main() {
         'Lunges',
       );
       await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('camera-badge-lunges')), findsOneWidget);
+
       await tester.tap(
         find.descendant(
           of: find.byType(ExerciseCard),
           matching: find.text('Lunges'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Start with Camera'), findsOneWidget);
+      await tester.tap(find.text('Start with Camera'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(selectedExerciseProvider), WorkoutExercise.lunges);
+      expect(find.byKey(const ValueKey('lunges-rep-count')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'tapping non-camera exercise shows Start Timer and opens guided timer',
+    (tester) async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      await pumpToWorkouts(tester, container);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('workouts-search-field')),
+        'Glute Bridge',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ExerciseCard),
+          matching: find.text('Glute Bridge'),
         ),
       );
       await tester.pumpAndSettle();

@@ -45,12 +45,16 @@ abstract final class CalorieCalculator {
   /// MET value for planks.
   static const double plankMet = 3.3;
 
+  /// MET value for lunges.
+  static const double lungesMet = 4.5;
+
   /// Returns the MET value for [exercise].
   static double metFor(WorkoutExercise exercise) {
     return switch (exercise) {
       WorkoutExercise.squat => squatMet,
       WorkoutExercise.pushUp => pushUpMet,
       WorkoutExercise.plank => plankMet,
+      WorkoutExercise.lunges => lungesMet,
     };
   }
 

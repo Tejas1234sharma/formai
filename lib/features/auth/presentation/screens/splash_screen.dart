@@ -92,7 +92,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             return Transform.scale(
               scale: _logoScale.value,
               child: KinetiqBrandLockup(
-                logoSize: 164,
+                logoSize: 188,
                 titleFontSize: displaySize,
                 logoOpacity: _logoFade.value,
                 textOpacity: _textFade.value,

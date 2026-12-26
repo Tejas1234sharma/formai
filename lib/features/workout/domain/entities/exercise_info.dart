@@ -82,6 +82,8 @@ class ExerciseInfo {
     this.trackedJoints = '',
     this.thresholdText = '',
     this.cameraTip = '',
+    this.videoUrl,
+    this.videoThumbnailUrl,
   });
 
   final String id;
@@ -118,8 +120,62 @@ class ExerciseInfo {
   final String thresholdText;
   final String cameraTip;
 
+  /// Optional demo guide video URL (HTTPS MP4/HLS). `null`/empty means no video yet.
+  final String? videoUrl;
+
+  /// Optional preview thumbnail URL shown before the user taps play.
+  final String? videoThumbnailUrl;
+
   bool get isCameraTracked => exercise != null;
   bool get isTimedExercise => defaultDurationSeconds != null;
+
+  /// Trimmed non-empty video URL, or `null` when unavailable.
+  String? get effectiveVideoUrl {
+    final trimmed = videoUrl?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+
+  /// Trimmed non-empty thumbnail URL, or `null` when unavailable.
+  String? get effectiveVideoThumbnailUrl {
+    final trimmed = videoThumbnailUrl?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+
+  /// True when a non-empty guide video URL is configured for this exercise.
+  bool get hasVideo => effectiveVideoUrl != null;
+
+  /// Returns a copy with updated optional media fields.
+  ExerciseInfo copyWith({
+    String? videoUrl,
+    String? videoThumbnailUrl,
+  }) {
+    return ExerciseInfo(
+      id: id,
+      exercise: exercise,
+      name: name,
+      category: category,
+      tagline: tagline,
+      description: description,
+      targetMuscles: targetMuscles,
+      difficulty: difficulty,
+      equipment: equipment,
+      met: met,
+      estimatedCaloriesPerMinute: estimatedCaloriesPerMinute,
+      defaultSets: defaultSets,
+      defaultReps: defaultReps,
+      defaultDurationSeconds: defaultDurationSeconds,
+      defaultRestSeconds: defaultRestSeconds,
+      steps: steps,
+      commonMistakes: commonMistakes,
+      formTips: formTips,
+      formChecks: formChecks,
+      trackedJoints: trackedJoints,
+      thresholdText: thresholdText,
+      cameraTip: cameraTip,
+      videoUrl: videoUrl ?? this.videoUrl,
+      videoThumbnailUrl: videoThumbnailUrl ?? this.videoThumbnailUrl,
+    );
+  }
 
   /// Short prescription string such as `"3 × 12 reps"` or `"3 × 45s"`.
   String get defaultPrescription {

@@ -1,11 +1,24 @@
+import '../../../../data/exercise_videos.dart';
 import '../../domain/entities/exercise_info.dart';
 import '../../domain/entities/workout_exercise.dart';
+
+/// Attaches configured URLs from `lib/data/exercise_videos.dart` to [info]
+/// when the model does not already specify an explicit override.
+ExerciseInfo resolveExerciseVideo(ExerciseInfo info) {
+  final videoUrl = info.effectiveVideoUrl ?? exerciseVideoUrlFor(info.id);
+  final thumbnailUrl =
+      info.effectiveVideoThumbnailUrl ?? exerciseVideoThumbnailUrlFor(info.id);
+  if (videoUrl == info.videoUrl && thumbnailUrl == info.videoThumbnailUrl) {
+    return info;
+  }
+  return info.copyWith(videoUrl: videoUrl, videoThumbnailUrl: thumbnailUrl);
+}
 
 /// Looks up an [ExerciseInfo] by exact catalog `id` (or enum `name`).
 ExerciseInfo? findExerciseInfoByKey(String key) {
   for (final item in kDefaultExerciseCatalog) {
     if (item.id == key || item.exercise?.name == key) {
-      return item;
+      return resolveExerciseVideo(item);
     }
   }
   return null;
@@ -13,12 +26,12 @@ ExerciseInfo? findExerciseInfoByKey(String key) {
 
 /// Complete Kinetiq V2 exercise library (36 exercises across 6 categories).
 ///
-/// Only Squat, Push-up, and Plank have live camera tracking enabled
+/// Only Squat, Push-up, Plank, and Lunges have live camera tracking enabled
 /// (`exercise != null`). All other exercises run via the guided timer screen
 /// with voice cues and MET-based calorie logging.
 const List<ExerciseInfo> kDefaultExerciseCatalog = [
   // ---------------------------------------------------------------------------
-  // CAMERA-TRACKED EXERCISES (3)
+  // CAMERA-TRACKED EXERCISES (4)
   // ---------------------------------------------------------------------------
   ExerciseInfo(
     id: 'squat',
@@ -151,6 +164,50 @@ const List<ExerciseInfo> kDefaultExerciseCatalog = [
     cameraTip:
         'Side view, portrait mode: place your phone on the floor at your side, 2–3 meters away, so your shoulder, hip, and ankle form a clear line.',
   ),
+  ExerciseInfo(
+    id: 'lunges',
+    exercise: WorkoutExercise.lunges,
+    name: 'Lunges',
+    category: ExerciseCategory.legs,
+    tagline: 'Strengthen single-leg balance, quads, and glutes',
+    description:
+        'A unilateral lower-body staple that builds balanced leg strength, hip stability, and knee control.',
+    targetMuscles: ['Quads', 'Glutes', 'Hamstrings'],
+    difficulty: ExerciseDifficulty.beginner,
+    equipment: ExerciseEquipment.none,
+    met: 4.5,
+    estimatedCaloriesPerMinute: 6,
+    defaultSets: 3,
+    defaultReps: 12,
+    defaultRestSeconds: 45,
+    steps: [
+      'Stand tall with feet hip-width apart and hands on hips or chest.',
+      'Take a controlled step forward with one leg.',
+      'Lower your back knee toward the floor until both knees bend near 90°.',
+      'Keep your front knee stacked directly over your mid-foot.',
+      'Push firmly through the front heel to return to standing and alternate sides.',
+    ],
+    commonMistakes: [
+      'Stepping too short so the front heel lifts off the ground.',
+      'Letting the front knee collapse inward toward the midline.',
+      'Leaning torso excessively forward over the front thigh.',
+    ],
+    formTips: [
+      'Step slightly outward rather than walking on a tightrope.',
+      'Tap the floor gently or hover an inch above it.',
+      'Keep shoulders tall and ribs stacked over hips.',
+    ],
+    formChecks: [
+      'Pre-start checklist: full body in frame (side view), torso upright, front knee roughly over ankle, and back knee going down.',
+      'Front knee angle ≤ 100° at the bottom for a valid rep; standing ≥ 160°.',
+      'Half-rep rejection cues "Go deeper" when standing back up early.',
+      'Voice coach guides setup cues, counts down "3, 2, 1, go", and counts reps aloud.',
+    ],
+    trackedJoints: 'Front Hip · Knee · Ankle (better-visible leg)',
+    thresholdText: 'Bottom knee angle ≤ 100° · Standing ≥ 160°',
+    cameraTip:
+        'Side view, portrait mode: place your phone at your side, 2–3 meters away, so your full body is visible.',
+  ),
 
   // ---------------------------------------------------------------------------
   // CHEST (3 additional)
@@ -256,41 +313,8 @@ const List<ExerciseInfo> kDefaultExerciseCatalog = [
   ),
 
   // ---------------------------------------------------------------------------
-  // LEGS (7 additional)
+  // LEGS (6 additional)
   // ---------------------------------------------------------------------------
-  ExerciseInfo(
-    id: 'lunges',
-    name: 'Lunges',
-    category: ExerciseCategory.legs,
-    tagline: 'Strengthen single-leg balance, quads, and glutes',
-    description:
-        'A unilateral lower-body staple that builds balanced leg strength, hip stability, and knee control.',
-    targetMuscles: ['Quads', 'Glutes', 'Hamstrings'],
-    difficulty: ExerciseDifficulty.beginner,
-    equipment: ExerciseEquipment.none,
-    met: 4.5,
-    estimatedCaloriesPerMinute: 6,
-    defaultSets: 3,
-    defaultReps: 12,
-    defaultRestSeconds: 45,
-    steps: [
-      'Stand tall with feet hip-width apart and hands on hips or chest.',
-      'Take a controlled step forward with one leg.',
-      'Lower your back knee toward the floor until both knees bend near 90°.',
-      'Keep your front knee stacked directly over your mid-foot.',
-      'Push firmly through the front heel to return to standing and alternate sides.',
-    ],
-    commonMistakes: [
-      'Stepping too short so the front heel lifts off the ground.',
-      'Letting the front knee collapse inward toward the midline.',
-      'Leaning torso excessively forward over the front thigh.',
-    ],
-    formTips: [
-      'Step slightly outward rather than walking on a tightrope.',
-      'Tap the floor gently or hover an inch above it.',
-      'Keep shoulders tall and ribs stacked over hips.',
-    ],
-  ),
   ExerciseInfo(
     id: 'reverse_lunges',
     name: 'Reverse Lunges',

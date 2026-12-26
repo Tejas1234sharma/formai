@@ -29,7 +29,8 @@ class PersonalBestsCard extends StatelessWidget {
     final isEmpty =
         bests.maxSquats == 0 &&
         bests.maxPushUps == 0 &&
-        bests.longestPlankSeconds == 0;
+        bests.longestPlankSeconds == 0 &&
+        bests.maxLunges == 0;
 
     return Card(
       key: const ValueKey('history-personal-bests'),
@@ -72,12 +73,24 @@ class PersonalBestsCard extends StatelessWidget {
                     valueKey: const ValueKey('pb-pushups'),
                   ),
                 ),
-                const SizedBox(width: 8),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
                 Expanded(
                   child: _BestTile(
                     label: 'Longest Plank',
                     value: _formatPlank(bests.longestPlankSeconds),
                     valueKey: const ValueKey('pb-plank'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _BestTile(
+                    label: 'Max Lunges',
+                    value: bests.maxLunges > 0 ? '${bests.maxLunges}' : '-',
+                    valueKey: const ValueKey('pb-lunges'),
                   ),
                 ),
               ],

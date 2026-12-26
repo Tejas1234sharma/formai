@@ -32,6 +32,15 @@ void main() {
       expect(plank.met, 3.3);
       expect(plank.calories, closeTo(264.0, 0.0001));
       expect(plank.usedDefaultWeight, isFalse);
+
+      final lunges = CalorieCalculator.calculate(
+        exercise: WorkoutExercise.lunges,
+        weightKg: 80,
+        sessionDuration: const Duration(hours: 1),
+      );
+      expect(lunges.met, 4.5);
+      expect(lunges.calories, closeTo(360.0, 0.0001));
+      expect(lunges.usedDefaultWeight, isFalse);
     });
 
     test('falls back to 70 kg default weight and marks estimated', () {

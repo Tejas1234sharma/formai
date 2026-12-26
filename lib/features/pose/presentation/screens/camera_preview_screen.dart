@@ -11,13 +11,17 @@ import '../../../history/domain/entities/workout_session_record.dart';
 import '../../../history/presentation/providers/history_providers.dart';
 import '../../../profile/domain/usecases/calorie_calculator.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
+import '../../../workout/domain/entities/lunges_form_check.dart';
 import '../../../workout/domain/entities/push_up_form_check.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
+import '../../../workout/presentation/providers/lunges_tracker_controller.dart';
 import '../../../workout/presentation/providers/plank_tracker_controller.dart';
 import '../../../workout/presentation/providers/push_up_tracker_controller.dart';
 import '../../../workout/presentation/providers/squat_tracker_controller.dart';
 import '../../../workout/presentation/providers/voice_coaching_controller.dart';
 import '../../../workout/presentation/widgets/exercise_selector.dart';
+import '../../../workout/presentation/widgets/lunges_form_checklist_overlay.dart';
+import '../../../workout/presentation/widgets/lunges_hud_overlay.dart';
 import '../../../workout/presentation/widgets/plank_hud_overlay.dart';
 import '../../../workout/presentation/widgets/pose_setup_tutorial.dart';
 import '../../../workout/presentation/widgets/push_up_debug_overlay.dart';
@@ -107,6 +111,9 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
         final mm = (totalSeconds ~/ 60).toString().padLeft(2, '0');
         final ss = (totalSeconds % 60).toString().padLeft(2, '0');
         summaryText = '$mm:$ss hold';
+      case WorkoutExercise.lunges:
+        reps = ref.read(lungesTrackerControllerProvider).repCount;
+        summaryText = '$reps ${reps == 1 ? 'rep' : 'reps'}';
     }
 
     final hasActivity = selected == WorkoutExercise.plank
@@ -160,6 +167,8 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
         ref.read(pushUpTrackerControllerProvider.notifier).reset();
       case WorkoutExercise.plank:
         ref.read(plankTrackerControllerProvider.notifier).reset();
+      case WorkoutExercise.lunges:
+        ref.read(lungesTrackerControllerProvider.notifier).reset();
     }
     voiceController.onReset(selected);
     _sessionStartedAt = DateTime.now();
@@ -257,6 +266,11 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
           voiceController.onPlankUpdate(
             ref.read(plankTrackerControllerProvider),
           );
+        case WorkoutExercise.lunges:
+          ref.read(lungesTrackerControllerProvider.notifier).updatePose(next);
+          voiceController.onLungesUpdate(
+            ref.read(lungesTrackerControllerProvider),
+          );
       }
     });
 
@@ -266,6 +280,7 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     final squatState = ref.watch(squatTrackerControllerProvider);
     final pushUpState = ref.watch(pushUpTrackerControllerProvider);
     final plankState = ref.watch(plankTrackerControllerProvider);
+    final lungesState = ref.watch(lungesTrackerControllerProvider);
     final isMuted = ref.watch(voiceCoachingControllerProvider);
     final controller = ref.read(cameraPreviewControllerProvider.notifier);
     final selectedExerciseController = ref.read(
@@ -274,6 +289,7 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     final squatController = ref.read(squatTrackerControllerProvider.notifier);
     final pushUpController = ref.read(pushUpTrackerControllerProvider.notifier);
     final plankController = ref.read(plankTrackerControllerProvider.notifier);
+    final lungesController = ref.read(lungesTrackerControllerProvider.notifier);
     final voiceController = ref.read(voiceCoachingControllerProvider.notifier);
 
     return Scaffold(
@@ -352,22 +368,37 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
               selected: selectedExercise,
               onSelected: selectedExerciseController.select,
             ),
-            centerOverlay: selectedExercise == WorkoutExercise.pushUp
-                ? switch (pushUpState.setupPhase) {
-                    PushUpSetupPhase.checkingForm
-                        when pushUpState.formCheck != null =>
-                      PushUpFormChecklistOverlay(
-                        formCheck: pushUpState.formCheck!,
-                        holdProgress: pushUpState.holdProgress,
-                      ),
-                    PushUpSetupPhase.readyCountdown
-                        when pushUpState.countdownSeconds != null =>
-                      PushUpCountdownOverlay(
-                        seconds: pushUpState.countdownSeconds!,
-                      ),
-                    _ => null,
-                  }
-                : null,
+            centerOverlay: switch (selectedExercise) {
+              WorkoutExercise.pushUp => switch (pushUpState.setupPhase) {
+                PushUpSetupPhase.checkingForm
+                    when pushUpState.formCheck != null =>
+                  PushUpFormChecklistOverlay(
+                    formCheck: pushUpState.formCheck!,
+                    holdProgress: pushUpState.holdProgress,
+                  ),
+                PushUpSetupPhase.readyCountdown
+                    when pushUpState.countdownSeconds != null =>
+                  PushUpCountdownOverlay(
+                    seconds: pushUpState.countdownSeconds!,
+                  ),
+                _ => null,
+              },
+              WorkoutExercise.lunges => switch (lungesState.setupPhase) {
+                LungesSetupPhase.checkingForm
+                    when lungesState.formCheck != null =>
+                  LungesFormChecklistOverlay(
+                    formCheck: lungesState.formCheck!,
+                    holdProgress: lungesState.holdProgress,
+                  ),
+                LungesSetupPhase.readyCountdown
+                    when lungesState.countdownSeconds != null =>
+                  LungesCountdownOverlay(
+                    seconds: lungesState.countdownSeconds!,
+                  ),
+                _ => null,
+              },
+              WorkoutExercise.squat || WorkoutExercise.plank => null,
+            },
             bottomHud: switch (selectedExercise) {
               WorkoutExercise.squat => SquatHudOverlay(
                 snapshot: squatState,
@@ -391,6 +422,14 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                   _sessionStartedAt = DateTime.now();
                   plankController.reset();
                   voiceController.onReset(WorkoutExercise.plank);
+                },
+              ),
+              WorkoutExercise.lunges => LungesHudOverlay(
+                snapshot: lungesState,
+                onReset: () {
+                  _sessionStartedAt = DateTime.now();
+                  lungesController.reset();
+                  voiceController.onReset(WorkoutExercise.lunges);
                 },
               ),
             },

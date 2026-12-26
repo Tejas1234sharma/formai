@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/datasources/speak_voice_coach.dart';
+import '../../domain/entities/lunges_state.dart';
 import '../../domain/entities/plank_state.dart';
 import '../../domain/entities/push_up_state.dart';
 import '../../domain/entities/squat_state.dart';
@@ -58,6 +59,11 @@ class VoiceCoachingController extends _$VoiceCoachingController {
   /// Evaluates a new plank snapshot for 10s milestones or form-break cues.
   void onPlankUpdate(PlankSnapshot snapshot) {
     unawaited(_policy.handlePlank(snapshot));
+  }
+
+  /// Evaluates a new lunges snapshot for setup cues, countdown, or rep counts.
+  void onLungesUpdate(LungesSnapshot snapshot) {
+    unawaited(_policy.handleLunges(snapshot));
   }
 
   /// Stops speech immediately when switching exercises.

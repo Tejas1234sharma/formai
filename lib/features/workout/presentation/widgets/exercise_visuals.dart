@@ -11,6 +11,7 @@ abstract final class ExerciseVisuals {
       WorkoutExercise.squat => Icons.accessibility_new,
       WorkoutExercise.pushUp => Icons.fitness_center,
       WorkoutExercise.plank => Icons.timer_outlined,
+      WorkoutExercise.lunges => Icons.directions_walk,
     };
   }
 

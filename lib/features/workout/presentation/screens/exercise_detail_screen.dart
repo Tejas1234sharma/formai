@@ -8,6 +8,7 @@ import '../../../../core/widgets/gradient_button.dart';
 import '../../domain/entities/exercise_info.dart';
 import '../providers/favorite_exercises_provider.dart';
 import '../providers/push_up_tracker_controller.dart';
+import '../widgets/exercise_video_card.dart';
 import '../widgets/exercise_visuals.dart';
 
 /// Detailed minimalist guide for any exercise in the 36-exercise catalog.
@@ -49,6 +50,10 @@ class ExerciseDetailScreen extends ConsumerWidget {
           AppSpacing.s32,
         ),
         children: [
+          // 16:9 Demo Video Guide / Coming soon fallback
+          ExerciseVideoCard(info: info),
+          const SizedBox(height: AppSpacing.s16),
+
           // Header card
           Card(
             child: Padding(

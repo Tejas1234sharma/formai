@@ -14,6 +14,7 @@ import '../../domain/entities/exercise_info.dart';
 import '../../domain/entities/workout_exercise.dart';
 import '../../domain/repositories/voice_coach.dart';
 import '../providers/voice_coaching_controller.dart';
+import '../widgets/exercise_video_card.dart';
 
 enum _TimerPhase { work, rest, completed }
 
@@ -328,6 +329,26 @@ class _GuidedExerciseTimerScreenState
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Center(
+                child: OutlinedButton.icon(
+                  key: const ValueKey('timer-watch-guide-button'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                  ),
+                  onPressed: () => showExerciseVideoSheet(context, info),
+                  icon: const Icon(
+                    Icons.play_circle_outline_rounded,
+                    size: 18,
+                    color: AppColors.accent,
+                  ),
+                  label: const Text('Watch guide'),
                 ),
               ),
               const Spacer(),

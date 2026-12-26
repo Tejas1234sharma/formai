@@ -133,6 +133,7 @@ void main() {
     expect(find.text('Squat'), findsOneWidget);
     expect(find.text('Push-up'), findsOneWidget);
     expect(find.text('Plank'), findsOneWidget);
+    expect(find.text('Lunges'), findsOneWidget);
     expect(find.byKey(const ValueKey('squat-rep-count')), findsOneWidget);
     expect(find.text('REPS'), findsOneWidget);
     expect(find.byTooltip('Reset reps'), findsOneWidget);
@@ -194,6 +195,23 @@ void main() {
     await tester.tap(find.byTooltip('Hide debug overlay'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Align(S-H-A):'), findsNothing);
+
+    await tester.ensureVisible(find.text('Lunges'));
+    await tester.tap(find.text('Lunges'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('lunges-rep-count')), findsOneWidget);
+    expect(find.text('Full body (side view)'), findsOneWidget);
+    expect(find.text('Torso upright'), findsOneWidget);
+    expect(find.text('Front knee over ankle'), findsOneWidget);
+    expect(find.text('Back knee going down'), findsOneWidget);
+    expect(find.textContaining('Knee'), findsOneWidget);
+    expect(find.text('Guide'), findsOneWidget);
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lunges Camera Setup'), findsOneWidget);
+    expect(find.textContaining('2–3 meters away'), findsOneWidget);
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Push-up setup sheet scrolls cleanly without overflow on short screen', (

@@ -186,7 +186,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                 const SizedBox(height: AppSpacing.s16),
                 const Center(
                   child: KinetiqBrandLockup(
-                    logoSize: 132,
+                    logoSize: 152,
                     titleFontSize: 44,
                     titleLetterSpacing: -1.5,
                   ),

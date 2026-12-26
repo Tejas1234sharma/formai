@@ -56,6 +56,8 @@ dependencies:
   supabase_flutter: ^2.18.5
   google_fonts: ^9.0.0
   speak: ^0.2.5
+  video_player: ^2.14.1
+  chewie: ^1.18.1
 
 dev_dependencies:
   flutter_test:
@@ -87,6 +89,8 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/videos/
+    - assets/videos/thumbs/
 
 flutter_launcher_icons:
   android: true

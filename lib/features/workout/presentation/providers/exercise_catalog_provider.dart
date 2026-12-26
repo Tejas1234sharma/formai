@@ -9,7 +9,7 @@ part 'exercise_catalog_provider.g.dart';
 /// Exposes the available exercises shown in the Workout tab library.
 @riverpod
 List<ExerciseInfo> exerciseCatalog(Ref ref) {
-  return kDefaultExerciseCatalog;
+  return [for (final item in kDefaultExerciseCatalog) resolveExerciseVideo(item)];
 }
 
 /// Looks up detailed metadata for a specific live-tracked [WorkoutExercise].
@@ -25,6 +25,6 @@ ExerciseInfo exerciseInfo(Ref ref, WorkoutExercise exercise) {
 ExerciseInfo exerciseInfoByKey(Ref ref, String key) {
   return ref.watch(exerciseCatalogProvider).firstWhere(
     (item) => item.id == key || item.exercise?.name == key,
-    orElse: () => kDefaultExerciseCatalog.first,
+    orElse: () => resolveExerciseVideo(kDefaultExerciseCatalog.first),
   );
 }

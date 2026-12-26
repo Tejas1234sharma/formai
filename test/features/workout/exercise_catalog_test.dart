@@ -40,12 +40,12 @@ void main() {
       }
     });
 
-    test('marks only Squat, Push-up, and Plank as camera tracked', () {
+    test('marks only Squat, Push-up, Plank, and Lunges as camera tracked', () {
       final cameraExercises = kDefaultExerciseCatalog
           .where((e) => e.isCameraTracked)
           .map((e) => e.id)
           .toSet();
-      expect(cameraExercises, {'squat', 'push_up', 'plank'});
+      expect(cameraExercises, {'squat', 'push_up', 'plank', 'lunges'});
     });
 
     test('covers all 6 categories and all required exercise names', () {
@@ -163,6 +163,34 @@ void main() {
         ),
         isFalse,
       );
+    });
+
+    test('lunges sessions contribute to personal bests, totals, and streaks', () {
+      final today = DateTime(2026, 12, 26, 10, 0);
+      final sessions = [
+        WorkoutSessionRecord(
+          id: 10,
+          exercise: WorkoutExercise.lunges,
+          startedAt: today,
+          endedAt: today.add(const Duration(minutes: 4)),
+          reps: 16,
+          plankDuration: Duration.zero,
+          sessionDuration: const Duration(minutes: 4),
+          caloriesBurned: 21.0,
+          synced: false,
+          updatedAt: today,
+        ),
+      ];
+
+      final summary = HistorySummary.fromSessions(
+        sessions,
+        referenceDate: today,
+      );
+      expect(summary.totalWorkouts, 1);
+      expect(summary.totalReps, 16);
+      expect(summary.personalBests.maxLunges, 16);
+      expect(summary.streak.currentStreak, 1);
+      expect(summary.weeklyCalories, closeTo(21.0, 0.001));
     });
   });
 }

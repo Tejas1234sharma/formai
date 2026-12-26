@@ -1,3 +1,5 @@
+import '../entities/lunges_form_check.dart';
+import '../entities/lunges_state.dart';
 import '../entities/plank_state.dart';
 import '../entities/push_up_form_check.dart';
 import '../entities/push_up_state.dart';
@@ -31,6 +33,7 @@ class VoiceCoachingPolicy {
   bool _isMuted;
   int _lastSquatReps = 0;
   int _lastPushUpReps = 0;
+  int _lastLungesReps = 0;
   int _lastPlankMilestone = 0;
 
   String? _lastCue;
@@ -169,6 +172,60 @@ class VoiceCoachingPolicy {
     await _handleCue(cue, cooldown: cooldown, now: timestamp);
   }
 
+  /// Processes a new lunges tracker snapshot.
+  Future<void> handleLunges(LungesSnapshot snapshot, {DateTime? now}) async {
+    final timestamp = now ?? DateTime.now();
+
+    if (snapshot.voiceEvent == LungesSetupVoiceEvent.startCountdown) {
+      _lastCue = null;
+      await _speakImmediate('Perfect form. Starting in 3, 2, 1, go');
+      return;
+    }
+    if (snapshot.voiceEvent == LungesSetupVoiceEvent.cancelCountdown) {
+      _lastCue = null;
+      await coach.stop();
+      return;
+    }
+
+    if (snapshot.setupPhase == LungesSetupPhase.readyCountdown) {
+      return;
+    }
+
+    if (snapshot.setupPhase == LungesSetupPhase.checkingForm) {
+      final setupCue = snapshot.formCheck?.firstFailingCue;
+      final isNoPerson = setupCue == 'Step into frame';
+      await _handleCue(
+        setupCue,
+        cooldown: isNoPerson ? noPersonCooldown : cueCooldown,
+        now: timestamp,
+      );
+      return;
+    }
+
+    if (snapshot.repCount < _lastLungesReps) {
+      _lastLungesReps = snapshot.repCount;
+    } else if (snapshot.repCount > _lastLungesReps) {
+      _lastLungesReps = snapshot.repCount;
+      _lastCue = null;
+      await _speakImmediate(numberToWord(snapshot.repCount));
+      return;
+    }
+
+    final cue = switch (snapshot.feedback) {
+      LungesFeedback.goDeeper => 'Go deeper',
+      LungesFeedback.notInPosition => 'Stand in full view',
+      LungesFeedback.noPerson => 'Step into frame',
+      LungesFeedback.ready ||
+      LungesFeedback.goodDepth ||
+      LungesFeedback.repCounted => null,
+    };
+
+    final cooldown = snapshot.feedback == LungesFeedback.noPerson
+        ? noPersonCooldown
+        : cueCooldown;
+    await _handleCue(cue, cooldown: cooldown, now: timestamp);
+  }
+
   /// Stops speech and resets transition state when switching exercises.
   Future<void> onExerciseChanged() async {
     _lastCue = null;
@@ -185,6 +242,8 @@ class VoiceCoachingPolicy {
         _lastPushUpReps = 0;
       case WorkoutExercise.plank:
         _lastPlankMilestone = 0;
+      case WorkoutExercise.lunges:
+        _lastLungesReps = 0;
     }
     await coach.stop();
   }

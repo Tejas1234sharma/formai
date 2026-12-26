@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/entities/workout_exercise.dart';
 
-/// Compact segmented selector allowing the user to switch between Squat and
-/// Push-up tracking over the live camera preview.
+/// Compact segmented selector allowing the user to switch between Squat,
+/// Push-up, Plank, and Lunges tracking over the live camera preview.
 class ExerciseSelector extends StatelessWidget {
   const ExerciseSelector({
     required this.selected,
@@ -23,16 +23,19 @@ class ExerciseSelector extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: Colors.white12),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final exercise in WorkoutExercise.values)
-            _SegmentChip(
-              label: exercise.label,
-              isSelected: exercise == selected,
-              onTap: () => onSelected(exercise),
-            ),
-        ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final exercise in WorkoutExercise.values)
+              _SegmentChip(
+                label: exercise.label,
+                isSelected: exercise == selected,
+                onTap: () => onSelected(exercise),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -58,7 +61,7 @@ class _SegmentChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Text(
             label,
             style: TextStyle(
