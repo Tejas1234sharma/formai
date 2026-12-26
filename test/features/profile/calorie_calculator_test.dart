@@ -50,6 +50,15 @@ void main() {
       expect(jacks.met, 8.0);
       expect(jacks.calories, closeTo(640.0, 0.0001));
       expect(jacks.usedDefaultWeight, isFalse);
+
+      final knees = CalorieCalculator.calculate(
+        exercise: WorkoutExercise.highKnees,
+        weightKg: 80,
+        sessionDuration: const Duration(hours: 1),
+      );
+      expect(knees.met, 8.5);
+      expect(knees.calories, closeTo(680.0, 0.0001));
+      expect(knees.usedDefaultWeight, isFalse);
     });
 
     test('falls back to 70 kg default weight and marks estimated', () {

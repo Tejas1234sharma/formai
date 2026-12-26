@@ -204,7 +204,7 @@ void main() {
     expect(find.text('Torso upright'), findsOneWidget);
     expect(find.text('Front knee over ankle'), findsOneWidget);
     expect(find.text('Back knee going down'), findsOneWidget);
-    expect(find.textContaining('Knee'), findsOneWidget);
+    expect(find.textContaining('Knee --°'), findsOneWidget);
     expect(find.text('Guide'), findsOneWidget);
     await tester.tap(find.text('Guide'));
     await tester.pumpAndSettle();
@@ -228,6 +228,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Jumping Jacks Camera Setup'), findsOneWidget);
     expect(find.textContaining('space on both sides'), findsOneWidget);
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('High Knees'));
+    await tester.tap(find.text('High Knees'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('highKnees-rep-count')), findsOneWidget);
+    expect(find.text('Full body in frame'), findsOneWidget);
+    expect(find.text('Both legs visible'), findsOneWidget);
+    expect(find.text('Standing straight'), findsOneWidget);
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('High Knees Camera Setup'), findsOneWidget);
+    expect(find.textContaining('2–3 meters away'), findsOneWidget);
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
   });

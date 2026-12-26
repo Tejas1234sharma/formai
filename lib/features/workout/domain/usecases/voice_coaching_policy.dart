@@ -1,3 +1,5 @@
+import '../entities/high_knees_form_check.dart';
+import '../entities/high_knees_state.dart';
 import '../entities/jumping_jacks_form_check.dart';
 import '../entities/jumping_jacks_state.dart';
 import '../entities/lunges_form_check.dart';
@@ -37,6 +39,7 @@ class VoiceCoachingPolicy {
   int _lastPushUpReps = 0;
   int _lastLungesReps = 0;
   int _lastJumpingJacksReps = 0;
+  int _lastHighKneesReps = 0;
   int _lastPlankMilestone = 0;
 
   String? _lastCue;
@@ -288,6 +291,65 @@ class VoiceCoachingPolicy {
     await _handleCue(cue, cooldown: cooldown, now: timestamp);
   }
 
+  /// Processes a new high knees tracker snapshot.
+  Future<void> handleHighKnees(
+    HighKneesSnapshot snapshot, {
+    DateTime? now,
+  }) async {
+    final timestamp = now ?? DateTime.now();
+
+    if (snapshot.voiceEvent == HighKneesSetupVoiceEvent.startCountdown) {
+      _lastCue = null;
+      await _speakImmediate('Perfect form. Starting in 3, 2, 1, go');
+      return;
+    }
+    if (snapshot.voiceEvent == HighKneesSetupVoiceEvent.cancelCountdown) {
+      _lastCue = null;
+      await coach.stop();
+      return;
+    }
+
+    if (snapshot.setupPhase == HighKneesSetupPhase.readyCountdown) {
+      return;
+    }
+
+    if (snapshot.setupPhase == HighKneesSetupPhase.checkingForm) {
+      final setupCue = snapshot.formCheck?.firstFailingCue;
+      final isNoPerson =
+          setupCue == 'Step into frame' ||
+          setupCue == 'Step back so full body shows';
+      await _handleCue(
+        setupCue,
+        cooldown: isNoPerson ? noPersonCooldown : cueCooldown,
+        now: timestamp,
+      );
+      return;
+    }
+
+    if (snapshot.repCount < _lastHighKneesReps) {
+      _lastHighKneesReps = snapshot.repCount;
+    } else if (snapshot.repCount > _lastHighKneesReps) {
+      _lastHighKneesReps = snapshot.repCount;
+      _lastCue = null;
+      await _speakImmediate(numberToWord(snapshot.repCount));
+      return;
+    }
+
+    final cue = switch (snapshot.feedback) {
+      HighKneesFeedback.kneesHigher => 'Knees higher',
+      HighKneesFeedback.notInPosition => 'Stand straight in view',
+      HighKneesFeedback.noPerson => 'Step into frame',
+      HighKneesFeedback.ready ||
+      HighKneesFeedback.goodForm ||
+      HighKneesFeedback.repCounted => null,
+    };
+
+    final cooldown = snapshot.feedback == HighKneesFeedback.noPerson
+        ? noPersonCooldown
+        : cueCooldown;
+    await _handleCue(cue, cooldown: cooldown, now: timestamp);
+  }
+
   /// Stops speech and resets transition state when switching exercises.
   Future<void> onExerciseChanged() async {
     _lastCue = null;
@@ -308,6 +370,8 @@ class VoiceCoachingPolicy {
         _lastLungesReps = 0;
       case WorkoutExercise.jumpingJacks:
         _lastJumpingJacksReps = 0;
+      case WorkoutExercise.highKnees:
+        _lastHighKneesReps = 0;
     }
     await coach.stop();
   }

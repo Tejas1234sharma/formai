@@ -40,7 +40,7 @@ void main() {
       }
     });
 
-    test('marks only Squat, Push-up, Plank, Lunges, and Jumping Jacks as camera tracked', () {
+    test('marks only the 6 camera-tracked exercises as camera tracked', () {
       final cameraExercises = kDefaultExerciseCatalog
           .where((e) => e.isCameraTracked)
           .map((e) => e.id)
@@ -51,6 +51,7 @@ void main() {
         'plank',
         'lunges',
         'jumping_jacks',
+        'high_knees',
       });
     });
 
@@ -224,6 +225,33 @@ void main() {
       expect(summary.personalBests.maxJumpingJacks, 40);
       expect(summary.streak.currentStreak, 1);
       expect(summary.weeklyCalories, closeTo(19.0, 0.001));
+    });
+    test('high knees sessions contribute to personal bests, totals, and streaks', () {
+      final today = DateTime(2026, 12, 26, 14, 0);
+      final sessions = [
+        WorkoutSessionRecord(
+          id: 12,
+          exercise: WorkoutExercise.highKnees,
+          startedAt: today,
+          endedAt: today.add(const Duration(minutes: 2)),
+          reps: 50,
+          plankDuration: Duration.zero,
+          sessionDuration: const Duration(minutes: 2),
+          caloriesBurned: 20.0,
+          synced: false,
+          updatedAt: today,
+        ),
+      ];
+
+      final summary = HistorySummary.fromSessions(
+        sessions,
+        referenceDate: today,
+      );
+      expect(summary.totalWorkouts, 1);
+      expect(summary.totalReps, 50);
+      expect(summary.personalBests.maxHighKnees, 50);
+      expect(summary.streak.currentStreak, 1);
+      expect(summary.weeklyCalories, closeTo(20.0, 0.001));
     });
   });
 }

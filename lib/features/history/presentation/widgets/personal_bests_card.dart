@@ -31,7 +31,8 @@ class PersonalBestsCard extends StatelessWidget {
         bests.maxPushUps == 0 &&
         bests.longestPlankSeconds == 0 &&
         bests.maxLunges == 0 &&
-        bests.maxJumpingJacks == 0;
+        bests.maxJumpingJacks == 0 &&
+        bests.maxHighKnees == 0;
 
     return Card(
       key: const ValueKey('history-personal-bests'),
@@ -109,7 +110,15 @@ class PersonalBestsCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Spacer(),
+                Expanded(
+                  child: _BestTile(
+                    label: 'Max High Knees',
+                    value: bests.maxHighKnees > 0
+                        ? '${bests.maxHighKnees}'
+                        : '-',
+                    valueKey: const ValueKey('pb-high-knees'),
+                  ),
+                ),
               ],
             ),
             if (isEmpty && emptyHint != null) ...[

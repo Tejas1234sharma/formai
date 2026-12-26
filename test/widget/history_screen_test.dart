@@ -188,6 +188,10 @@ void main() {
             .data,
         '-',
       );
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('pb-high-knees'))).data,
+        '-',
+      );
 
       await tester.scrollUntilVisible(find.text('Today'), 200);
       await tester.pumpAndSettle();

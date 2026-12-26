@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('lists 36 exercises and marks Squat/Push-up/Plank/Lunges/Jumping Jacks with AI camera badge', (
+  testWidgets('lists 36 exercises and marks all 6 camera exercises with AI camera badge', (
     tester,
   ) async {
     final container = createContainer();
@@ -99,6 +99,15 @@ void main() {
     );
     expect(
       find.byKey(const ValueKey('camera-badge-jumping_jacks')),
+      findsOneWidget,
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('camera-badge-high_knees')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(
+      find.byKey(const ValueKey('camera-badge-high_knees')),
       findsOneWidget,
     );
 
@@ -311,6 +320,44 @@ void main() {
         find.byKey(const ValueKey('jumpingJacks-rep-count')),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'tapping High Knees shows AI badge and Start with Camera pre-selects it',
+    (tester) async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      await pumpToWorkouts(tester, container);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('workouts-search-field')),
+        'High Knees',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('camera-badge-high_knees')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ExerciseCard),
+          matching: find.text('High Knees'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Start with Camera'), findsOneWidget);
+      await tester.tap(find.text('Start with Camera'));
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(selectedExerciseProvider),
+        WorkoutExercise.highKnees,
+      );
+      expect(find.byKey(const ValueKey('highKnees-rep-count')), findsOneWidget);
     },
   );
 

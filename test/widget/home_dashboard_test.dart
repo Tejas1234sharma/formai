@@ -214,6 +214,12 @@ void main() {
       find.byKey(const ValueKey('quick-start-jumpingJacks')),
       findsOneWidget,
     );
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('quick-start-highKnees')),
+      120,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.byKey(const ValueKey('quick-start-highKnees')), findsOneWidget);
   });
 
   testWidgets('Profile weekly goal stepper updates and persists goal', (

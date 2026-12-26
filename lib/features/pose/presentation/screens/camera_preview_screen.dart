@@ -11,10 +11,12 @@ import '../../../history/domain/entities/workout_session_record.dart';
 import '../../../history/presentation/providers/history_providers.dart';
 import '../../../profile/domain/usecases/calorie_calculator.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
+import '../../../workout/domain/entities/high_knees_form_check.dart';
 import '../../../workout/domain/entities/jumping_jacks_form_check.dart';
 import '../../../workout/domain/entities/lunges_form_check.dart';
 import '../../../workout/domain/entities/push_up_form_check.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
+import '../../../workout/presentation/providers/high_knees_tracker_controller.dart';
 import '../../../workout/presentation/providers/jumping_jacks_tracker_controller.dart';
 import '../../../workout/presentation/providers/lunges_tracker_controller.dart';
 import '../../../workout/presentation/providers/plank_tracker_controller.dart';
@@ -22,6 +24,8 @@ import '../../../workout/presentation/providers/push_up_tracker_controller.dart'
 import '../../../workout/presentation/providers/squat_tracker_controller.dart';
 import '../../../workout/presentation/providers/voice_coaching_controller.dart';
 import '../../../workout/presentation/widgets/exercise_selector.dart';
+import '../../../workout/presentation/widgets/high_knees_form_checklist_overlay.dart';
+import '../../../workout/presentation/widgets/high_knees_hud_overlay.dart';
 import '../../../workout/presentation/widgets/jumping_jacks_form_checklist_overlay.dart';
 import '../../../workout/presentation/widgets/jumping_jacks_hud_overlay.dart';
 import '../../../workout/presentation/widgets/lunges_form_checklist_overlay.dart';
@@ -121,6 +125,9 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
       case WorkoutExercise.jumpingJacks:
         reps = ref.read(jumpingJacksTrackerControllerProvider).repCount;
         summaryText = '$reps ${reps == 1 ? 'rep' : 'reps'}';
+      case WorkoutExercise.highKnees:
+        reps = ref.read(highKneesTrackerControllerProvider).repCount;
+        summaryText = '$reps ${reps == 1 ? 'rep' : 'reps'}';
     }
 
     final hasActivity = selected == WorkoutExercise.plank
@@ -178,6 +185,8 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
         ref.read(lungesTrackerControllerProvider.notifier).reset();
       case WorkoutExercise.jumpingJacks:
         ref.read(jumpingJacksTrackerControllerProvider.notifier).reset();
+      case WorkoutExercise.highKnees:
+        ref.read(highKneesTrackerControllerProvider.notifier).reset();
     }
     voiceController.onReset(selected);
     _sessionStartedAt = DateTime.now();
@@ -287,6 +296,13 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
           voiceController.onJumpingJacksUpdate(
             ref.read(jumpingJacksTrackerControllerProvider),
           );
+        case WorkoutExercise.highKnees:
+          ref
+              .read(highKneesTrackerControllerProvider.notifier)
+              .updatePose(next);
+          voiceController.onHighKneesUpdate(
+            ref.read(highKneesTrackerControllerProvider),
+          );
       }
     });
 
@@ -298,6 +314,7 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     final plankState = ref.watch(plankTrackerControllerProvider);
     final lungesState = ref.watch(lungesTrackerControllerProvider);
     final jumpingJacksState = ref.watch(jumpingJacksTrackerControllerProvider);
+    final highKneesState = ref.watch(highKneesTrackerControllerProvider);
     final isMuted = ref.watch(voiceCoachingControllerProvider);
     final controller = ref.read(cameraPreviewControllerProvider.notifier);
     final selectedExerciseController = ref.read(
@@ -309,6 +326,9 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     final lungesController = ref.read(lungesTrackerControllerProvider.notifier);
     final jumpingJacksController = ref.read(
       jumpingJacksTrackerControllerProvider.notifier,
+    );
+    final highKneesController = ref.read(
+      highKneesTrackerControllerProvider.notifier,
     );
     final voiceController = ref.read(voiceCoachingControllerProvider.notifier);
 
@@ -432,6 +452,20 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                   ),
                 _ => null,
               },
+              WorkoutExercise.highKnees => switch (highKneesState.setupPhase) {
+                HighKneesSetupPhase.checkingForm
+                    when highKneesState.formCheck != null =>
+                  HighKneesFormChecklistOverlay(
+                    formCheck: highKneesState.formCheck!,
+                    holdProgress: highKneesState.holdProgress,
+                  ),
+                HighKneesSetupPhase.readyCountdown
+                    when highKneesState.countdownSeconds != null =>
+                  HighKneesCountdownOverlay(
+                    seconds: highKneesState.countdownSeconds!,
+                  ),
+                _ => null,
+              },
               WorkoutExercise.squat || WorkoutExercise.plank => null,
             },
             bottomHud: switch (selectedExercise) {
@@ -473,6 +507,14 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                   _sessionStartedAt = DateTime.now();
                   jumpingJacksController.reset();
                   voiceController.onReset(WorkoutExercise.jumpingJacks);
+                },
+              ),
+              WorkoutExercise.highKnees => HighKneesHudOverlay(
+                snapshot: highKneesState,
+                onReset: () {
+                  _sessionStartedAt = DateTime.now();
+                  highKneesController.reset();
+                  voiceController.onReset(WorkoutExercise.highKnees);
                 },
               ),
             },

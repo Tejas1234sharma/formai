@@ -27,6 +27,7 @@ class PoseSetupTutorialBanner extends ConsumerWidget {
       WorkoutExercise.lunges => 'Portrait · Side view, 2–3m away',
       WorkoutExercise.jumpingJacks =>
         'Portrait · Front view, 2–3m away, side space',
+      WorkoutExercise.highKnees => 'Portrait · Front view, 2–3m away',
     };
   }
 
@@ -165,6 +166,11 @@ class _PoseSetupSheetContent extends ConsumerWidget {
         'Keep your full body visible with clear space on both sides for arms and legs.',
         'Jump wide with both wrists above head level, then return fully closed.',
       ],
+      WorkoutExercise.highKnees => const [
+        'Place your phone in front of you, upright in portrait mode, 2–3 meters away.',
+        'Stand straight so your full body and both legs stay visible in frame.',
+        'Drive alternating knees up to or above hip height (left = 1, right = 2).',
+      ],
     };
   }
 
@@ -178,6 +184,7 @@ class _PoseSetupSheetContent extends ConsumerWidget {
         'Tracked: Front Hip · Knee · Ankle (≤ 100° depth)',
       WorkoutExercise.jumpingJacks =>
         'Tracked: Wrists above head & ankles > 1.5× width',
+      WorkoutExercise.highKnees => 'Tracked: Left & right knee y ≤ hip y',
     };
   }
 
@@ -325,7 +332,8 @@ class _SetupDiagramPainter extends CustomPainter {
         size.width * 0.14,
         exercise == WorkoutExercise.squat ||
                 exercise == WorkoutExercise.lunges ||
-                exercise == WorkoutExercise.jumpingJacks
+                exercise == WorkoutExercise.jumpingJacks ||
+                exercise == WorkoutExercise.highKnees
             ? size.height * 0.50
             : floorY - 16,
       ),
@@ -449,6 +457,26 @@ class _SetupDiagramPainter extends CustomPainter {
         canvas.drawLine(hip, leftAnkle, highlightPaint);
         canvas.drawLine(hip, rightAnkle, highlightPaint);
         for (final pt in [leftWrist, rightWrist, leftAnkle, rightAnkle]) {
+          canvas.drawCircle(pt, 5.5, jointPaint);
+        }
+
+      case WorkoutExercise.highKnees:
+        final cx = size.width * 0.56;
+        final head = Offset(cx, size.height * 0.22);
+        final shoulder = Offset(cx, size.height * 0.34);
+        final hip = Offset(cx, size.height * 0.55);
+        final liftedKnee = Offset(cx + 22, size.height * 0.52);
+        final liftedAnkle = Offset(cx + 22, size.height * 0.69);
+        final standingKnee = Offset(cx - 10, size.height * 0.67);
+        final standingAnkle = Offset(cx - 10, floorY);
+
+        canvas.drawCircle(head, 10, bodyPaint..style = PaintingStyle.stroke);
+        canvas.drawLine(shoulder, hip, bodyPaint);
+        canvas.drawLine(hip, standingKnee, bodyPaint);
+        canvas.drawLine(standingKnee, standingAnkle, bodyPaint);
+        canvas.drawLine(hip, liftedKnee, highlightPaint);
+        canvas.drawLine(liftedKnee, liftedAnkle, highlightPaint);
+        for (final pt in [hip, liftedKnee]) {
           canvas.drawCircle(pt, 5.5, jointPaint);
         }
     }

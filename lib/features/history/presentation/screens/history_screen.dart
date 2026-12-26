@@ -157,6 +157,7 @@ class _SessionTile extends StatelessWidget {
       WorkoutExercise.plank => Icons.timer_outlined,
       WorkoutExercise.lunges => Icons.directions_walk,
       WorkoutExercise.jumpingJacks => Icons.bolt_rounded,
+      WorkoutExercise.highKnees => Icons.directions_run_rounded,
     };
   }
 

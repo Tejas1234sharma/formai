@@ -26,12 +26,12 @@ ExerciseInfo? findExerciseInfoByKey(String key) {
 
 /// Complete Kinetiq V2 exercise library (36 exercises across 6 categories).
 ///
-/// Only Squat, Push-up, Plank, Lunges, and Jumping Jacks have live camera
-/// tracking enabled (`exercise != null`). All other exercises run via the
-/// guided timer screen with voice cues and MET-based calorie logging.
+/// Only Squat, Push-up, Plank, Lunges, Jumping Jacks, and High Knees have live
+/// camera tracking enabled (`exercise != null`). All other exercises run via
+/// the guided timer screen with voice cues and MET-based calorie logging.
 const List<ExerciseInfo> kDefaultExerciseCatalog = [
   // ---------------------------------------------------------------------------
-  // CAMERA-TRACKED EXERCISES (5)
+  // CAMERA-TRACKED EXERCISES (6)
   // ---------------------------------------------------------------------------
   ExerciseInfo(
     id: 'squat',
@@ -251,6 +251,50 @@ const List<ExerciseInfo> kDefaultExerciseCatalog = [
     thresholdText: 'Open: wrists above head & ankles > 1.5× · Closed: < 0.8×',
     cameraTip:
         'Front view, portrait mode: place your phone in front of you, 2–3 meters away, so your full body is visible with space on both sides.',
+  ),
+  ExerciseInfo(
+    id: 'high_knees',
+    exercise: WorkoutExercise.highKnees,
+    name: 'High Knees',
+    category: ExerciseCategory.cardio,
+    tagline: 'Explosive running-in-place cardio for hip power and speed',
+    description:
+        'A brisk vertical cardio drill that elevates heart rate quickly while challenging core posture.',
+    targetMuscles: ['Hip Flexors', 'Quads', 'Cardio'],
+    difficulty: ExerciseDifficulty.intermediate,
+    equipment: ExerciseEquipment.none,
+    met: 8.5,
+    estimatedCaloriesPerMinute: 10,
+    defaultSets: 3,
+    defaultDurationSeconds: 30,
+    defaultRestSeconds: 30,
+    steps: [
+      'Stand tall with feet hip-width apart and elbows bent at 90°.',
+      'Drive your right knee sharply up toward hip height.',
+      'Pump the opposite left arm smoothly forward like a sprint.',
+      'Switch legs rapidly on the balls of your feet.',
+      'Stay tall without leaning backward for the full set.',
+    ],
+    commonMistakes: [
+      'Leaning backward and rounding shoulders.',
+      'Landing heavily on the heels instead of mid-foot.',
+      'Dropping knee height down after the first 10 seconds.',
+    ],
+    formTips: [
+      'Pump arms vigorously to keep your legs moving faster.',
+      'Think of touching knees softly upward to hip level.',
+      'March swiftly instead of jumping for low-impact work.',
+    ],
+    formChecks: [
+      'Pre-start checklist: full body in frame, both legs visible, and standing straight.',
+      'Counts each alternating knee raise when knee y <= hip y (left = 1, right = 2).',
+      'Same leg must drop below hip level + deadband before counting again.',
+      'Half-rep rejection cues "Knees higher" if a knee lifts below hip height.',
+    ],
+    trackedJoints: 'Shoulders · Hips · Knees · Ankles (front or slight side view)',
+    thresholdText: 'Knee up: knee y ≤ hip y · Re-arm deadband below hip',
+    cameraTip:
+        'Front view, portrait mode: place your phone in front of you, 2–3 meters away, so your full body is visible.',
   ),
 
   // ---------------------------------------------------------------------------
@@ -996,39 +1040,6 @@ const List<ExerciseInfo> kDefaultExerciseCatalog = [
       'Step feet back cleanly whenever form starts slipping.',
       'Land softly with knees bent to absorb each jump.',
       'Keep a sustainable pace instead of burning out on set one.',
-    ],
-  ),
-  ExerciseInfo(
-    id: 'high_knees',
-    name: 'High Knees',
-    category: ExerciseCategory.cardio,
-    tagline: 'Explosive running-in-place cardio for hip power and speed',
-    description:
-        'A brisk vertical cardio drill that elevates heart rate quickly while challenging core posture.',
-    targetMuscles: ['Hip Flexors', 'Quads', 'Cardio'],
-    difficulty: ExerciseDifficulty.intermediate,
-    equipment: ExerciseEquipment.none,
-    met: 8.5,
-    estimatedCaloriesPerMinute: 10,
-    defaultSets: 3,
-    defaultDurationSeconds: 30,
-    defaultRestSeconds: 30,
-    steps: [
-      'Stand tall with feet hip-width apart and elbows bent at 90°.',
-      'Drive your right knee sharply up toward hip height.',
-      'Pump the opposite left arm smoothly forward like a sprint.',
-      'Switch legs rapidly on the balls of your feet.',
-      'Stay tall without leaning backward for the full set.',
-    ],
-    commonMistakes: [
-      'Leaning backward and rounding shoulders.',
-      'Landing heavily on the heels instead of mid-foot.',
-      'Dropping knee height down after the first 10 seconds.',
-    ],
-    formTips: [
-      'Pump arms vigorously to keep your legs moving faster.',
-      'Think of touching knees softly upward to hip level.',
-      'March swiftly instead of jumping for low-impact work.',
     ],
   ),
   ExerciseInfo(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/datasources/speak_voice_coach.dart';
+import '../../domain/entities/high_knees_state.dart';
 import '../../domain/entities/jumping_jacks_state.dart';
 import '../../domain/entities/lunges_state.dart';
 import '../../domain/entities/plank_state.dart';
@@ -70,6 +71,11 @@ class VoiceCoachingController extends _$VoiceCoachingController {
   /// Evaluates a new jumping jacks snapshot for setup cues, countdown, or reps.
   void onJumpingJacksUpdate(JumpingJacksSnapshot snapshot) {
     unawaited(_policy.handleJumpingJacks(snapshot));
+  }
+
+  /// Evaluates a new high knees snapshot for setup cues, countdown, or reps.
+  void onHighKneesUpdate(HighKneesSnapshot snapshot) {
+    unawaited(_policy.handleHighKnees(snapshot));
   }
 
   /// Stops speech immediately when switching exercises.
