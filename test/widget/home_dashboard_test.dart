@@ -205,6 +205,15 @@ void main() {
     expect(find.byKey(const ValueKey('quick-start-pushUp')), findsOneWidget);
     expect(find.byKey(const ValueKey('quick-start-plank')), findsOneWidget);
     expect(find.byKey(const ValueKey('quick-start-lunges')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('quick-start-jumpingJacks')),
+      120,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(
+      find.byKey(const ValueKey('quick-start-jumpingJacks')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Profile weekly goal stepper updates and persists goal', (

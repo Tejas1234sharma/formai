@@ -48,6 +48,9 @@ abstract final class CalorieCalculator {
   /// MET value for lunges.
   static const double lungesMet = 4.5;
 
+  /// MET value for jumping jacks.
+  static const double jumpingJacksMet = 8.0;
+
   /// Returns the MET value for [exercise].
   static double metFor(WorkoutExercise exercise) {
     return switch (exercise) {
@@ -55,6 +58,7 @@ abstract final class CalorieCalculator {
       WorkoutExercise.pushUp => pushUpMet,
       WorkoutExercise.plank => plankMet,
       WorkoutExercise.lunges => lungesMet,
+      WorkoutExercise.jumpingJacks => jumpingJacksMet,
     };
   }
 

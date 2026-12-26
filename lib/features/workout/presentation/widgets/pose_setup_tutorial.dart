@@ -25,6 +25,8 @@ class PoseSetupTutorialBanner extends ConsumerWidget {
       WorkoutExercise.pushUp => 'Portrait · Side view, phone on floor',
       WorkoutExercise.plank => 'Portrait · Side view, full body in frame',
       WorkoutExercise.lunges => 'Portrait · Side view, 2–3m away',
+      WorkoutExercise.jumpingJacks =>
+        'Portrait · Front view, 2–3m away, side space',
     };
   }
 
@@ -158,6 +160,11 @@ class _PoseSetupSheetContent extends ConsumerWidget {
         'Stand in side view so your full body stays clearly visible in frame.',
         'Keep torso upright, front knee over ankle, and lower your back knee.',
       ],
+      WorkoutExercise.jumpingJacks => const [
+        'Place your phone in front of you, upright in portrait mode, 2–3 meters away.',
+        'Keep your full body visible with clear space on both sides for arms and legs.',
+        'Jump wide with both wrists above head level, then return fully closed.',
+      ],
     };
   }
 
@@ -169,6 +176,8 @@ class _PoseSetupSheetContent extends ConsumerWidget {
         'Tracked: Shoulder · Hip · Ankle (< 10° deviation)',
       WorkoutExercise.lunges =>
         'Tracked: Front Hip · Knee · Ankle (≤ 100° depth)',
+      WorkoutExercise.jumpingJacks =>
+        'Tracked: Wrists above head & ankles > 1.5× width',
     };
   }
 
@@ -314,7 +323,9 @@ class _SetupDiagramPainter extends CustomPainter {
     final phoneRect = Rect.fromCenter(
       center: Offset(
         size.width * 0.14,
-        exercise == WorkoutExercise.squat || exercise == WorkoutExercise.lunges
+        exercise == WorkoutExercise.squat ||
+                exercise == WorkoutExercise.lunges ||
+                exercise == WorkoutExercise.jumpingJacks
             ? size.height * 0.50
             : floorY - 16,
       ),
@@ -418,6 +429,26 @@ class _SetupDiagramPainter extends CustomPainter {
         canvas.drawLine(hip, frontKnee, highlightPaint);
         canvas.drawLine(frontKnee, frontAnkle, highlightPaint);
         for (final pt in [hip, frontKnee, frontAnkle]) {
+          canvas.drawCircle(pt, 5.5, jointPaint);
+        }
+
+      case WorkoutExercise.jumpingJacks:
+        final cx = size.width * 0.56;
+        final head = Offset(cx, size.height * 0.22);
+        final shoulder = Offset(cx, size.height * 0.34);
+        final hip = Offset(cx, size.height * 0.56);
+        final leftWrist = Offset(cx - 34, size.height * 0.12);
+        final rightWrist = Offset(cx + 34, size.height * 0.12);
+        final leftAnkle = Offset(cx - 28, floorY);
+        final rightAnkle = Offset(cx + 28, floorY);
+
+        canvas.drawCircle(head, 10, bodyPaint..style = PaintingStyle.stroke);
+        canvas.drawLine(shoulder, hip, bodyPaint);
+        canvas.drawLine(shoulder, leftWrist, highlightPaint);
+        canvas.drawLine(shoulder, rightWrist, highlightPaint);
+        canvas.drawLine(hip, leftAnkle, highlightPaint);
+        canvas.drawLine(hip, rightAnkle, highlightPaint);
+        for (final pt in [leftWrist, rightWrist, leftAnkle, rightAnkle]) {
           canvas.drawCircle(pt, 5.5, jointPaint);
         }
     }

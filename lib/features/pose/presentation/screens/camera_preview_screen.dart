@@ -11,15 +11,19 @@ import '../../../history/domain/entities/workout_session_record.dart';
 import '../../../history/presentation/providers/history_providers.dart';
 import '../../../profile/domain/usecases/calorie_calculator.dart';
 import '../../../profile/presentation/providers/profile_providers.dart';
+import '../../../workout/domain/entities/jumping_jacks_form_check.dart';
 import '../../../workout/domain/entities/lunges_form_check.dart';
 import '../../../workout/domain/entities/push_up_form_check.dart';
 import '../../../workout/domain/entities/workout_exercise.dart';
+import '../../../workout/presentation/providers/jumping_jacks_tracker_controller.dart';
 import '../../../workout/presentation/providers/lunges_tracker_controller.dart';
 import '../../../workout/presentation/providers/plank_tracker_controller.dart';
 import '../../../workout/presentation/providers/push_up_tracker_controller.dart';
 import '../../../workout/presentation/providers/squat_tracker_controller.dart';
 import '../../../workout/presentation/providers/voice_coaching_controller.dart';
 import '../../../workout/presentation/widgets/exercise_selector.dart';
+import '../../../workout/presentation/widgets/jumping_jacks_form_checklist_overlay.dart';
+import '../../../workout/presentation/widgets/jumping_jacks_hud_overlay.dart';
 import '../../../workout/presentation/widgets/lunges_form_checklist_overlay.dart';
 import '../../../workout/presentation/widgets/lunges_hud_overlay.dart';
 import '../../../workout/presentation/widgets/plank_hud_overlay.dart';
@@ -114,6 +118,9 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
       case WorkoutExercise.lunges:
         reps = ref.read(lungesTrackerControllerProvider).repCount;
         summaryText = '$reps ${reps == 1 ? 'rep' : 'reps'}';
+      case WorkoutExercise.jumpingJacks:
+        reps = ref.read(jumpingJacksTrackerControllerProvider).repCount;
+        summaryText = '$reps ${reps == 1 ? 'rep' : 'reps'}';
     }
 
     final hasActivity = selected == WorkoutExercise.plank
@@ -169,6 +176,8 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
         ref.read(plankTrackerControllerProvider.notifier).reset();
       case WorkoutExercise.lunges:
         ref.read(lungesTrackerControllerProvider.notifier).reset();
+      case WorkoutExercise.jumpingJacks:
+        ref.read(jumpingJacksTrackerControllerProvider.notifier).reset();
     }
     voiceController.onReset(selected);
     _sessionStartedAt = DateTime.now();
@@ -271,6 +280,13 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
           voiceController.onLungesUpdate(
             ref.read(lungesTrackerControllerProvider),
           );
+        case WorkoutExercise.jumpingJacks:
+          ref
+              .read(jumpingJacksTrackerControllerProvider.notifier)
+              .updatePose(next);
+          voiceController.onJumpingJacksUpdate(
+            ref.read(jumpingJacksTrackerControllerProvider),
+          );
       }
     });
 
@@ -281,6 +297,7 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     final pushUpState = ref.watch(pushUpTrackerControllerProvider);
     final plankState = ref.watch(plankTrackerControllerProvider);
     final lungesState = ref.watch(lungesTrackerControllerProvider);
+    final jumpingJacksState = ref.watch(jumpingJacksTrackerControllerProvider);
     final isMuted = ref.watch(voiceCoachingControllerProvider);
     final controller = ref.read(cameraPreviewControllerProvider.notifier);
     final selectedExerciseController = ref.read(
@@ -290,6 +307,9 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
     final pushUpController = ref.read(pushUpTrackerControllerProvider.notifier);
     final plankController = ref.read(plankTrackerControllerProvider.notifier);
     final lungesController = ref.read(lungesTrackerControllerProvider.notifier);
+    final jumpingJacksController = ref.read(
+      jumpingJacksTrackerControllerProvider.notifier,
+    );
     final voiceController = ref.read(voiceCoachingControllerProvider.notifier);
 
     return Scaffold(
@@ -397,6 +417,21 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                   ),
                 _ => null,
               },
+              WorkoutExercise.jumpingJacks => switch (jumpingJacksState
+                  .setupPhase) {
+                JumpingJacksSetupPhase.checkingForm
+                    when jumpingJacksState.formCheck != null =>
+                  JumpingJacksFormChecklistOverlay(
+                    formCheck: jumpingJacksState.formCheck!,
+                    holdProgress: jumpingJacksState.holdProgress,
+                  ),
+                JumpingJacksSetupPhase.readyCountdown
+                    when jumpingJacksState.countdownSeconds != null =>
+                  JumpingJacksCountdownOverlay(
+                    seconds: jumpingJacksState.countdownSeconds!,
+                  ),
+                _ => null,
+              },
               WorkoutExercise.squat || WorkoutExercise.plank => null,
             },
             bottomHud: switch (selectedExercise) {
@@ -430,6 +465,14 @@ class _CameraPreviewScreenState extends ConsumerState<CameraPreviewScreen>
                   _sessionStartedAt = DateTime.now();
                   lungesController.reset();
                   voiceController.onReset(WorkoutExercise.lunges);
+                },
+              ),
+              WorkoutExercise.jumpingJacks => JumpingJacksHudOverlay(
+                snapshot: jumpingJacksState,
+                onReset: () {
+                  _sessionStartedAt = DateTime.now();
+                  jumpingJacksController.reset();
+                  voiceController.onReset(WorkoutExercise.jumpingJacks);
                 },
               ),
             },

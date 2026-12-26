@@ -1,3 +1,5 @@
+import '../entities/jumping_jacks_form_check.dart';
+import '../entities/jumping_jacks_state.dart';
 import '../entities/lunges_form_check.dart';
 import '../entities/lunges_state.dart';
 import '../entities/plank_state.dart';
@@ -34,6 +36,7 @@ class VoiceCoachingPolicy {
   int _lastSquatReps = 0;
   int _lastPushUpReps = 0;
   int _lastLungesReps = 0;
+  int _lastJumpingJacksReps = 0;
   int _lastPlankMilestone = 0;
 
   String? _lastCue;
@@ -226,6 +229,65 @@ class VoiceCoachingPolicy {
     await _handleCue(cue, cooldown: cooldown, now: timestamp);
   }
 
+  /// Processes a new jumping jacks tracker snapshot.
+  Future<void> handleJumpingJacks(
+    JumpingJacksSnapshot snapshot, {
+    DateTime? now,
+  }) async {
+    final timestamp = now ?? DateTime.now();
+
+    if (snapshot.voiceEvent == JumpingJacksSetupVoiceEvent.startCountdown) {
+      _lastCue = null;
+      await _speakImmediate('Perfect form. Starting in 3, 2, 1, go');
+      return;
+    }
+    if (snapshot.voiceEvent == JumpingJacksSetupVoiceEvent.cancelCountdown) {
+      _lastCue = null;
+      await coach.stop();
+      return;
+    }
+
+    if (snapshot.setupPhase == JumpingJacksSetupPhase.readyCountdown) {
+      return;
+    }
+
+    if (snapshot.setupPhase == JumpingJacksSetupPhase.checkingForm) {
+      final setupCue = snapshot.formCheck?.firstFailingCue;
+      final isNoPerson =
+          setupCue == 'Step into frame' ||
+          setupCue == 'Step back so full body shows';
+      await _handleCue(
+        setupCue,
+        cooldown: isNoPerson ? noPersonCooldown : cueCooldown,
+        now: timestamp,
+      );
+      return;
+    }
+
+    if (snapshot.repCount < _lastJumpingJacksReps) {
+      _lastJumpingJacksReps = snapshot.repCount;
+    } else if (snapshot.repCount > _lastJumpingJacksReps) {
+      _lastJumpingJacksReps = snapshot.repCount;
+      _lastCue = null;
+      await _speakImmediate(numberToWord(snapshot.repCount));
+      return;
+    }
+
+    final cue = switch (snapshot.feedback) {
+      JumpingJacksFeedback.armsUpLegsOut => 'Arms up, legs out together',
+      JumpingJacksFeedback.notInPosition => 'Stand facing camera',
+      JumpingJacksFeedback.noPerson => 'Step into frame',
+      JumpingJacksFeedback.ready ||
+      JumpingJacksFeedback.goodForm ||
+      JumpingJacksFeedback.repCounted => null,
+    };
+
+    final cooldown = snapshot.feedback == JumpingJacksFeedback.noPerson
+        ? noPersonCooldown
+        : cueCooldown;
+    await _handleCue(cue, cooldown: cooldown, now: timestamp);
+  }
+
   /// Stops speech and resets transition state when switching exercises.
   Future<void> onExerciseChanged() async {
     _lastCue = null;
@@ -244,6 +306,8 @@ class VoiceCoachingPolicy {
         _lastPlankMilestone = 0;
       case WorkoutExercise.lunges:
         _lastLungesReps = 0;
+      case WorkoutExercise.jumpingJacks:
+        _lastJumpingJacksReps = 0;
     }
     await coach.stop();
   }

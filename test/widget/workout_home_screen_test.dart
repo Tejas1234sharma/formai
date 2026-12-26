@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('lists 36 exercises and marks Squat/Push-up/Plank/Lunges with AI camera badge', (
+  testWidgets('lists 36 exercises and marks Squat/Push-up/Plank/Lunges/Jumping Jacks with AI camera badge', (
     tester,
   ) async {
     final container = createContainer();
@@ -92,6 +92,15 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.byKey(const ValueKey('camera-badge-lunges')), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('camera-badge-jumping_jacks')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(
+      find.byKey(const ValueKey('camera-badge-jumping_jacks')),
+      findsOneWidget,
+    );
 
     // Search for a non-camera exercise and verify no AI camera badge appears.
     await tester.enterText(
@@ -261,6 +270,47 @@ void main() {
 
       expect(container.read(selectedExerciseProvider), WorkoutExercise.lunges);
       expect(find.byKey(const ValueKey('lunges-rep-count')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'tapping Jumping Jacks shows AI badge and Start with Camera pre-selects it',
+    (tester) async {
+      final container = createContainer();
+      addTearDown(container.dispose);
+
+      await pumpToWorkouts(tester, container);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('workouts-search-field')),
+        'Jumping Jacks',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('camera-badge-jumping_jacks')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ExerciseCard),
+          matching: find.text('Jumping Jacks'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Start with Camera'), findsOneWidget);
+      await tester.tap(find.text('Start with Camera'));
+      await tester.pumpAndSettle();
+
+      expect(
+        container.read(selectedExerciseProvider),
+        WorkoutExercise.jumpingJacks,
+      );
+      expect(
+        find.byKey(const ValueKey('jumpingJacks-rep-count')),
+        findsOneWidget,
+      );
     },
   );
 

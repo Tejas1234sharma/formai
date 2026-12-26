@@ -40,12 +40,18 @@ void main() {
       }
     });
 
-    test('marks only Squat, Push-up, Plank, and Lunges as camera tracked', () {
+    test('marks only Squat, Push-up, Plank, Lunges, and Jumping Jacks as camera tracked', () {
       final cameraExercises = kDefaultExerciseCatalog
           .where((e) => e.isCameraTracked)
           .map((e) => e.id)
           .toSet();
-      expect(cameraExercises, {'squat', 'push_up', 'plank', 'lunges'});
+      expect(cameraExercises, {
+        'squat',
+        'push_up',
+        'plank',
+        'lunges',
+        'jumping_jacks',
+      });
     });
 
     test('covers all 6 categories and all required exercise names', () {
@@ -191,6 +197,33 @@ void main() {
       expect(summary.personalBests.maxLunges, 16);
       expect(summary.streak.currentStreak, 1);
       expect(summary.weeklyCalories, closeTo(21.0, 0.001));
+    });
+    test('jumping jacks sessions contribute to personal bests, totals, and streaks', () {
+      final today = DateTime(2026, 12, 26, 13, 0);
+      final sessions = [
+        WorkoutSessionRecord(
+          id: 11,
+          exercise: WorkoutExercise.jumpingJacks,
+          startedAt: today,
+          endedAt: today.add(const Duration(minutes: 2)),
+          reps: 40,
+          plankDuration: Duration.zero,
+          sessionDuration: const Duration(minutes: 2),
+          caloriesBurned: 19.0,
+          synced: false,
+          updatedAt: today,
+        ),
+      ];
+
+      final summary = HistorySummary.fromSessions(
+        sessions,
+        referenceDate: today,
+      );
+      expect(summary.totalWorkouts, 1);
+      expect(summary.totalReps, 40);
+      expect(summary.personalBests.maxJumpingJacks, 40);
+      expect(summary.streak.currentStreak, 1);
+      expect(summary.weeklyCalories, closeTo(19.0, 0.001));
     });
   });
 }

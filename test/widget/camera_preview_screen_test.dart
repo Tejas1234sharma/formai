@@ -212,6 +212,24 @@ void main() {
     expect(find.textContaining('2–3 meters away'), findsOneWidget);
     await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Jumping Jacks'));
+    await tester.tap(find.text('Jumping Jacks'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('jumpingJacks-rep-count')),
+      findsOneWidget,
+    );
+    expect(find.text('Full body (front view)'), findsOneWidget);
+    expect(find.text('Arms & legs visible'), findsOneWidget);
+    expect(find.text('Space around body'), findsOneWidget);
+    expect(find.textContaining('Spread'), findsOneWidget);
+    await tester.tap(find.text('Guide'));
+    await tester.pumpAndSettle();
+    expect(find.text('Jumping Jacks Camera Setup'), findsOneWidget);
+    expect(find.textContaining('space on both sides'), findsOneWidget);
+    await tester.tap(find.text('Got it'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Push-up setup sheet scrolls cleanly without overflow on short screen', (

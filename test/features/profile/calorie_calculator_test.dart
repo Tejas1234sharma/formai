@@ -41,6 +41,15 @@ void main() {
       expect(lunges.met, 4.5);
       expect(lunges.calories, closeTo(360.0, 0.0001));
       expect(lunges.usedDefaultWeight, isFalse);
+
+      final jacks = CalorieCalculator.calculate(
+        exercise: WorkoutExercise.jumpingJacks,
+        weightKg: 80,
+        sessionDuration: const Duration(hours: 1),
+      );
+      expect(jacks.met, 8.0);
+      expect(jacks.calories, closeTo(640.0, 0.0001));
+      expect(jacks.usedDefaultWeight, isFalse);
     });
 
     test('falls back to 70 kg default weight and marks estimated', () {

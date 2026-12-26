@@ -182,6 +182,12 @@ void main() {
         tester.widget<Text>(find.byKey(const ValueKey('pb-lunges'))).data,
         '-',
       );
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('pb-jumping-jacks')))
+            .data,
+        '-',
+      );
 
       await tester.scrollUntilVisible(find.text('Today'), 200);
       await tester.pumpAndSettle();

@@ -26,12 +26,12 @@ ExerciseInfo? findExerciseInfoByKey(String key) {
 
 /// Complete Kinetiq V2 exercise library (36 exercises across 6 categories).
 ///
-/// Only Squat, Push-up, Plank, and Lunges have live camera tracking enabled
-/// (`exercise != null`). All other exercises run via the guided timer screen
-/// with voice cues and MET-based calorie logging.
+/// Only Squat, Push-up, Plank, Lunges, and Jumping Jacks have live camera
+/// tracking enabled (`exercise != null`). All other exercises run via the
+/// guided timer screen with voice cues and MET-based calorie logging.
 const List<ExerciseInfo> kDefaultExerciseCatalog = [
   // ---------------------------------------------------------------------------
-  // CAMERA-TRACKED EXERCISES (4)
+  // CAMERA-TRACKED EXERCISES (5)
   // ---------------------------------------------------------------------------
   ExerciseInfo(
     id: 'squat',
@@ -207,6 +207,50 @@ const List<ExerciseInfo> kDefaultExerciseCatalog = [
     thresholdText: 'Bottom knee angle ≤ 100° · Standing ≥ 160°',
     cameraTip:
         'Side view, portrait mode: place your phone at your side, 2–3 meters away, so your full body is visible.',
+  ),
+  ExerciseInfo(
+    id: 'jumping_jacks',
+    exercise: WorkoutExercise.jumpingJacks,
+    name: 'Jumping Jacks',
+    category: ExerciseCategory.cardio,
+    tagline: 'Simple rhythmic warm-up raising heart rate fast',
+    description:
+        'A classic full-body aerobic movement ideal for warm-ups and quick conditioning intervals.',
+    targetMuscles: ['Full Body', 'Cardio', 'Calves'],
+    difficulty: ExerciseDifficulty.beginner,
+    equipment: ExerciseEquipment.none,
+    met: 8.0,
+    estimatedCaloriesPerMinute: 9,
+    defaultSets: 3,
+    defaultDurationSeconds: 45,
+    defaultRestSeconds: 20,
+    steps: [
+      'Stand upright with feet together and arms resting at your sides.',
+      'Jump feet smoothly out past shoulder-width.',
+      'At the same time sweep both arms overhead until hands nearly touch.',
+      'Jump feet cleanly back together while lowering arms to your sides.',
+      'Keep a light springy bounce for the duration of the set.',
+    ],
+    commonMistakes: [
+      'Landing flat-footed and heavy on the heels.',
+      'Bending arms halfway instead of extending overhead.',
+      'Tensing shoulders high toward ears.',
+    ],
+    formTips: [
+      'Land quietly on the balls of your feet.',
+      'Step one leg out at a time for a low-impact option.',
+      'Keep your core lightly braced throughout.',
+    ],
+    formChecks: [
+      'Pre-start checklist: full body in frame (front view), both arms and legs visible, and space around your body.',
+      'Open position: both wrists above head level AND ankles spread > 1.5× shoulder width.',
+      'Closed position: both wrists below shoulders AND ankles < 0.8× shoulder width.',
+      'Half-reps (arms only or legs only) do not count and cue "Arms up, legs out together".',
+    ],
+    trackedJoints: 'Nose · Shoulders · Wrists · Ankles (front view)',
+    thresholdText: 'Open: wrists above head & ankles > 1.5× · Closed: < 0.8×',
+    cameraTip:
+        'Front view, portrait mode: place your phone in front of you, 2–3 meters away, so your full body is visible with space on both sides.',
   ),
 
   // ---------------------------------------------------------------------------
@@ -952,39 +996,6 @@ const List<ExerciseInfo> kDefaultExerciseCatalog = [
       'Step feet back cleanly whenever form starts slipping.',
       'Land softly with knees bent to absorb each jump.',
       'Keep a sustainable pace instead of burning out on set one.',
-    ],
-  ),
-  ExerciseInfo(
-    id: 'jumping_jacks',
-    name: 'Jumping Jacks',
-    category: ExerciseCategory.cardio,
-    tagline: 'Simple rhythmic warm-up raising heart rate fast',
-    description:
-        'A classic full-body aerobic movement ideal for warm-ups and quick conditioning intervals.',
-    targetMuscles: ['Full Body', 'Cardio', 'Calves'],
-    difficulty: ExerciseDifficulty.beginner,
-    equipment: ExerciseEquipment.none,
-    met: 8.0,
-    estimatedCaloriesPerMinute: 9,
-    defaultSets: 3,
-    defaultDurationSeconds: 45,
-    defaultRestSeconds: 20,
-    steps: [
-      'Stand upright with feet together and arms resting at your sides.',
-      'Jump feet smoothly out past shoulder-width.',
-      'At the same time sweep both arms overhead until hands nearly touch.',
-      'Jump feet cleanly back together while lowering arms to your sides.',
-      'Keep a light springy bounce for the duration of the timer.',
-    ],
-    commonMistakes: [
-      'Landing flat-footed and heavy on the heels.',
-      'Bending arms halfway instead of extending overhead.',
-      'Tensing shoulders high toward ears.',
-    ],
-    formTips: [
-      'Land quietly on the balls of your feet.',
-      'Step one leg out at a time for a low-impact option.',
-      'Keep your core lightly braced throughout.',
     ],
   ),
   ExerciseInfo(
